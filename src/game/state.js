@@ -2,6 +2,8 @@
  * Game state — wave system, order spawning, scoring, win/loss.
  */
 
+import { Ghost } from './ghosts.js';
+
 export class GameState {
   constructor(game) {
     this.game = game;
@@ -77,7 +79,7 @@ export class GameState {
     const idx = game.ghosts.length;
     const x = 18 + Math.sin(idx) * 2;
     const z = -6 + idx * 3;
-    game.ghosts.push({ id: order.ghostId, def, order, x, y: 1, z, bob: 0, served: false });
+    game.ghosts.push(new Ghost(order.ghostId, def, order, x, z));
     game.updateHud();
   }
 

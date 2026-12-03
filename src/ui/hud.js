@@ -22,6 +22,7 @@ export class Hud {
   }
 
   update(state) {
+    if (!this.customersEl || !this.timerEl || !this.ticketsEl) return;
     this.customersEl.textContent = `${state.servedCount} / 12`;
     this.timerEl.textContent = this.formatTime(Math.max(0, state.waveTimer));
     this.reviewsEl.textContent = state.reviews;

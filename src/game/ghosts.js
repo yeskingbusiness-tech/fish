@@ -29,6 +29,8 @@ export class Ghost {
     this.id = id;
     this.def = def;
     this.order = order;
+    this.x = x;
+    this.z = z;
     this.position = new THREE.Vector3(x, 0, z);
     this.bob = 0;
     this.served = false;
