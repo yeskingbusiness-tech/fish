@@ -1,0 +1,8 @@
+{
+  "name": "dead-hungry",
+  "version": "1.0.0",
+  "description": "First-person 3D diner game",
+  "scripts": {
+    "build": "echo 'Static site - no build step needed'"
+  }
+}
