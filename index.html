@@ -264,8 +264,11 @@
       player.x += dx; player.z += dz;
       camera.position.set(player.x, player.y, player.z);
 
-      // Look
-      camera.rotation.set(player.pitch, player.yaw, 0);
+      // Look — YXZ order prevents head-tilt (roll)
+      camera.rotation.order = 'YXZ';
+      camera.rotation.y = player.yaw;
+      camera.rotation.x = player.pitch;
+      camera.rotation.z = 0;
     }
 
     renderer.render(scene, camera);
