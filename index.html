@@ -3,9 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
 <title>Dead Hungry</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -127,7 +124,7 @@
     <div id="overlay">
       <h1>DEAD HUNGRY</h1>
       <p>
-        First-person diner kitchen.<br>
+        First-person diner.<br>
         <b>WASD</b> to move &nbsp;|&nbsp; <b>Mouse</b> to look
       </p>
       <button id="startButton">START SHIFT</button>
@@ -144,7 +141,7 @@
   const canvas = document.getElementById('gameCanvas');
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x05050a);
-  scene.fog = new THREE.FogExp2(0x05050a, 0.03);
+  scene.fog = new THREE.FogExp2(0x05050a, 0.025);
 
   const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 500);
   camera.position.set(0, 1.7, 2);
@@ -156,63 +153,85 @@
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   // ---------- Lighting ----------
-  const ambient = new THREE.AmbientLight(0xffffff, 0.4);
+  const ambient = new THREE.AmbientLight(0xffffff, 0.5);
   scene.add(ambient);
 
-  // Warm overhead lights
+  // Overhead lights
   const lightPositions = [];
-  for (let x = -8; x <= 8; x += 8) {
-    for (let z = -6; z <= 6; z += 6) {
+  for (let x = -12; x <= 12; x += 12) {
+    for (let z = -8; z <= 8; z += 8) {
       lightPositions.push([x, z]);
     }
   }
   lightPositions.forEach(([x, z]) => {
-    const light = new THREE.PointLight(0xfff0d0, 1.5, 12);
-    light.position.set(x, 8.5, z);
+    const light = new THREE.PointLight(0xfff0d0, 1.5, 14);
+    light.position.set(x, 10.5, z);
     light.castShadow = true;
     light.shadow.mapSize.width = 512;
     light.shadow.mapSize.height = 512;
     scene.add(light);
 
-    // Visible fixture
     const fixture = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.15, 0.15, 0.3, 8),
+      new THREE.CylinderGeometry(0.15, 0.15, 0.4, 8),
       new THREE.MeshStandardMaterial({ color: 0x333333 })
     );
-    fixture.position.set(x, 9, z);
+    fixture.position.set(x, 11, z);
     scene.add(fixture);
 
     const bulb = new THREE.Mesh(
       new THREE.SphereGeometry(0.12, 8, 8),
       new THREE.MeshStandardMaterial({ color: 0xfff0d0, emissive: 0xfff0d0, emissiveIntensity: 5 })
     );
-    bulb.position.set(x, 9.3, z);
+    bulb.position.set(x, 11.3, z);
     scene.add(bulb);
   });
 
-  // Neon sign glow
-  const neonLight = new THREE.PointLight(0xff2e63, 2, 30);
-  neonLight.position.set(0, 7, -14.5);
+  const neonLight = new THREE.PointLight(0xff2e63, 2, 40);
+  neonLight.position.set(0, 8, -30.5);
   scene.add(neonLight);
 
   // ---------- Materials ----------
-  const matWall = new THREE.MeshStandardMaterial({ color: 0x2a1e4a, roughness: 0.8 });
+  const matWall = new THREE.MeshStandardMaterial({ color: 0x3a2e5a, roughness: 0.8 });
   const matWallTrim = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.3 });
   const matFloorTile = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
   const matFloorTileDark = new THREE.MeshStandardMaterial({ color: 0x2a2a2a, roughness: 0.5 });
   const matWood = new THREE.MeshStandardMaterial({ color: 0x5d4037, roughness: 0.7 });
-  const matWoodDark = new THREE.MeshStandardMaterial({ color: 0x3e2723, roughness: 0.7 });
   const matLeather = new THREE.MeshStandardMaterial({ color: 0x6d4c41, roughness: 0.8 });
   const matSteel = new THREE.MeshStandardMaterial({ color: 0x7f8c8d, metalness: 0.8, roughness: 0.2 });
   const matSteelDark = new THREE.MeshStandardMaterial({ color: 0x444444, metalness: 0.6, roughness: 0.4 });
   const matGlass = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0, roughness: 0.1, transparent: true, opacity: 0.6 });
-  const matNeon = new THREE.MeshStandardMaterial({ color: 0xff2e63, emissive: 0xff2e63, emissiveIntensity: 5, roughness: 0.1 });
+  const matNeon = new THREE.MeshStandardMaterial({ color: 0xff2e63, emissive: 0xff2e63, emissiveIntensity: 6, roughness: 0.1 });
   const matRed = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.4 });
+  const matDoor = new THREE.MeshStandardMaterial({ color: 0x2d1b1b, roughness: 0.7 });
 
-  // ---------- Floor (large checkered tiles) ----------
+  const WALL_H = 14; // higher ceiling so you don't feel short
+  const WALL_T = 0.4;
+
+  // ---------- Helper: wall ----------
+  function addWall(x, y, z, rx, ry, w, h, mat = matWall) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, WALL_T), mat);
+    m.position.set(x, y, z);
+    m.rotation.set(rx, ry, 0);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    scene.add(m);
+    return m;
+  }
+
+  // ---------- Helper: doorway opening (no wall in a section) ----------
+  // We'll build walls in segments around doorways
+
+  // ---------- Room layout ----------
+  // Building: 60 wide x 60 deep
+  // Front: Lobby (z: 20 to 30)
+  // Middle: Dining room (z: -10 to 20)
+  // Back: Kitchen (z: -30 to -10)
+  // Side: Storage room (x: 25 to 30, z: -20 to 0)
+
+  // ---------- Floor (entire building) ----------
   const tileSize = 2;
-  const tilesX = 24;
-  const tilesZ = 24;
+  const tilesX = 30;
+  const tilesZ = 30;
   const floorGroup = new THREE.Group();
   for (let z = 0; z < tilesZ; z++) {
     for (let x = 0; x < tilesX; x++) {
@@ -233,173 +252,157 @@
   }
   scene.add(floorGroup);
 
-  // ---------- Walls ----------
-  const wallH = 10;
-  const wallThick = 0.4;
-  const roomW = 52;
-  const roomD = 52;
-
-  function makeWall(x, y, z, rx, ry, w, h) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, wallThick), matWall);
-    m.position.set(x, y, z);
-    m.rotation.set(rx, ry, 0);
-    m.castShadow = true;
-    m.receiveShadow = true;
-    scene.add(m);
-    return m;
-  }
-
-  // Exterior walls
-  makeWall(0, wallH/2, -roomD/2, 0, 0, roomW, wallH);      // back
-  makeWall(0, wallH/2, roomD/2, 0, Math.PI, roomW, wallH); // front
-  makeWall(-roomW/2, wallH/2, 0, 0, -Math.PI/2, roomD, wallH); // left
-  makeWall(roomW/2, wallH/2, 0, 0, Math.PI/2, roomD, wallH); // right
-
-  // Ceiling
-  const ceil = new THREE.Mesh(new THREE.BoxGeometry(roomW, wallThick, roomD), new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.6 }));
-  ceil.position.set(0, wallH, 0);
+  // ---------- Ceiling ----------
+  const ceil = new THREE.Mesh(new THREE.BoxGeometry(60, WALL_T, 60), new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.6 }));
+  ceil.position.set(0, WALL_H, 0);
   ceil.receiveShadow = true;
   scene.add(ceil);
 
-  // Wall trim (red stripe)
-  const trimGeo = new THREE.BoxGeometry(roomW, 0.3, wallThick);
-  const trimBack = new THREE.Mesh(trimGeo, matWallTrim);
-  trimBack.position.set(0, wallH - 0.6, -roomD/2);
-  scene.add(trimBack);
-  const trimFront = new THREE.Mesh(trimGeo, matWallTrim);
-  trimFront.position.set(0, wallH - 0.6, roomD/2);
-  scene.add(trimFront);
-  const trimSideGeo = new THREE.BoxGeometry(wallThick, 0.3, roomD);
-  const trimLeft = new THREE.Mesh(trimSideGeo, matWallTrim);
-  trimLeft.position.set(-roomW/2, wallH - 0.6, 0);
-  scene.add(trimLeft);
-  const trimRight = new THREE.Mesh(trimSideGeo, matWallTrim);
-  trimRight.position.set(roomW/2, wallH - 0.6, 0);
-  scene.add(trimRight);
+  // ---------- Exterior walls ----------
+  // Back wall (full)
+  addWall(0, WALL_H/2, -30, 0, 0, 60, WALL_H);
+  // Left wall (full)
+  addWall(-30, WALL_H/2, 0, 0, -Math.PI/2, 60, WALL_H);
+  // Right wall (full)
+  addWall(30, WALL_H/2, 0, 0, Math.PI/2, 60, WALL_H);
+  // Front wall with door opening: segments left and right of door
+  addWall(-15, WALL_H/2, 30, 0, 0, 14, WALL_H);   // left of door
+  addWall(15, WALL_H/2, 30, 0, 0, 14, WALL_H);    // right of door
 
-  // ---------- Entrance door (front wall) ----------
+  // ---------- Interior dividers ----------
+  // Divider between dining and kitchen: wall at z=-10 with pass-through opening
+  addWall(-14, WALL_H/2, -10, 0, 0, 10, WALL_H);  // left section
+  addWall(14, WALL_H/2, -10, 0, 0, 10, WALL_H);   // right section
+  // Pass-through counter at center z=-10
+  const passCounter = new THREE.Group();
+  const passBase = new THREE.Mesh(new THREE.BoxGeometry(10, 3.2, 1.2), matSteel);
+  passBase.position.set(0, 1.6, -10);
+  passBase.castShadow = true;
+  passBase.receiveShadow = true;
+  passCounter.add(passBase);
+  const passTop = new THREE.Mesh(new THREE.BoxGeometry(10.4, 0.3, 1.4), matSteelDark);
+  passTop.position.set(0, 3.35, -10);
+  passTop.castShadow = true;
+  passCounter.add(passTop);
+  scene.add(passCounter);
+
+  // Divider between lobby and dining: wall at z=20 with doorway opening
+  addWall(-12, WALL_H/2, 20, 0, 0, 8, WALL_H);   // left
+  addWall(12, WALL_H/2, 20, 0, 0, 8, WALL_H);     // right
+  // Doorway in center (no wall = opening)
+
+  // ---------- Entrance door (front wall center) ----------
   const doorGroup = new THREE.Group();
-  const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(3.5, 7, 0.4), matSteel);
-  doorFrame.position.set(0, 3.5, 26.2);
+  const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(3.5, 8, WALL_T), matSteel);
+  doorFrame.position.set(0, WALL_H/2 - 0.5, 30.2);
   doorFrame.castShadow = true;
   doorGroup.add(doorFrame);
-  const door = new THREE.Mesh(new THREE.BoxGeometry(2.8, 6.8, 0.2), matRed);
-  door.position.set(0, 3.4, 26.31);
+  const door = new THREE.Mesh(new THREE.BoxGeometry(2.8, 7.2, 0.2), matRed);
+  door.position.set(0, WALL_H/2 - 1, 30.31);
   door.castShadow = true;
   doorGroup.add(door);
   const doorHandle = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 8), matSteel);
-  doorHandle.position.set(1.3, 3.4, 26.32);
+  doorHandle.position.set(1.3, WALL_H/2 - 1, 30.32);
   doorGroup.add(doorHandle);
   scene.add(doorGroup);
 
-  // ---------- Large windows (back wall) ----------
-  const windowFrame = new THREE.Group();
+  // ---------- Windows (back wall of kitchen) ----------
   for (let x = -16; x <= 16; x += 8) {
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(1, 6, wallThick), matSteel);
-    frame.position.set(x, wallH/2, -25.8);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(1, 6, WALL_T), matSteel);
+    frame.position.set(x, WALL_H/2, -29.8);
     frame.castShadow = true;
-    windowFrame.add(frame);
-    const glass = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 5.5), matGlass);
-    glass.position.set(x, wallH/2 + 0.5, -25.81);
+    scene.add(frame);
+    const glass = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 5), matGlass);
+    glass.position.set(x, WALL_H/2 + 0.5, -29.81);
     glass.receiveShadow = true;
-    windowFrame.add(glass);
+    scene.add(glass);
   }
-  scene.add(windowFrame);
 
-  // Outside view beyond windows (dark street with streetlights)
+  // ---------- Outside (beyond back windows) ----------
   const outsideGroup = new THREE.Group();
   const street = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.8 }));
   street.rotation.x = -Math.PI / 2;
-  street.position.set(0, 0.01, -30);
+  street.position.set(0, 0.01, -34);
   outsideGroup.add(street);
-
-  // Streetlights outside
   for (let x = -20; x <= 20; x += 10) {
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 12), new THREE.MeshStandardMaterial({ color: 0x333333 }));
-    pole.position.set(x, 6, -28);
+    pole.position.set(x, 6, -36);
     outsideGroup.add(pole);
     const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.4, 8, 8), new THREE.MeshStandardMaterial({ color: 0xfff0d0, emissive: 0xfff0d0, emissiveIntensity: 3 }));
-    lamp.position.set(x, 12, -28);
+    lamp.position.set(x, 12, -36);
     outsideGroup.add(lamp);
   }
   scene.add(outsideGroup);
 
-  // ---------- Kitchen area (back section, behind counter) ----------
-  const kitchenCounter = new THREE.Group();
-  const counterBase = new THREE.Mesh(new THREE.BoxGeometry(34, 3.4, 2.2), matSteel);
-  counterBase.position.set(0, 1.7, -14);
-  counterBase.castShadow = true;
-  counterBase.receiveShadow = true;
-  kitchenCounter.add(counterBase);
-  const counterTop = new THREE.Mesh(new THREE.BoxGeometry(34.4, 0.3, 2.6), matSteelDark);
-  counterTop.position.set(0, 3.45, -14);
-  counterTop.castShadow = true;
-  kitchenCounter.add(counterTop);
+  // ---------- Storage room (right side, x: 26 to 30, z: -20 to 0) ----------
+  // It's already enclosed by right wall and back wall; add front and side dividers
+  addWall(28, WALL_H/2, -10, 0, -Math.PI/2, 20, WALL_H); // storage front divider
+  // Storage room door opening (no wall section)
+  // Left side of storage room already has right wall
 
-  // Kitchen equipment against back wall
-  const equipGroup = new THREE.Group();
+  // ---------- Kitchen equipment (back section) ----------
+  const kitchenGroup = new THREE.Group();
 
   // Prep station
   const prepBase = new THREE.Mesh(new THREE.BoxGeometry(7, 3, 2), matSteel);
   prepBase.position.set(-10, 1.5, -24);
   prepBase.castShadow = true;
   prepBase.receiveShadow = true;
-  equipGroup.add(prepBase);
+  kitchenGroup.add(prepBase);
   const prepTop = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.3, 2.3), matSteelDark);
   prepTop.position.set(-10, 3.1, -24);
   prepTop.castShadow = true;
-  equipGroup.add(prepTop);
+  kitchenGroup.add(prepTop);
 
   // Grill
   const grillBase = new THREE.Mesh(new THREE.BoxGeometry(5, 3, 2), matSteel);
   grillBase.position.set(-3, 1.5, -24);
   grillBase.castShadow = true;
   grillBase.receiveShadow = true;
-  equipGroup.add(grillBase);
+  kitchenGroup.add(grillBase);
   const grillTop = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.3, 2.3), matSteelDark);
   grillTop.position.set(-3, 3.1, -24);
   grillTop.castShadow = true;
-  equipGroup.add(grillTop);
+  kitchenGroup.add(grillTop);
   const grillGrates = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.1, 1.6), new THREE.MeshStandardMaterial({ color: 0x222222 }));
   grillGrates.position.set(-3, 3.2, -24);
   grillGrates.castShadow = true;
-  equipGroup.add(grillGrates);
+  kitchenGroup.add(grillGrates);
 
   // Fryer
   const fryerBase = new THREE.Mesh(new THREE.BoxGeometry(5, 3, 2), matSteel);
   fryerBase.position.set(4, 1.5, -24);
   fryerBase.castShadow = true;
   fryerBase.receiveShadow = true;
-  equipGroup.add(fryerBase);
+  kitchenGroup.add(fryerBase);
   const fryerTop = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.3, 2.3), matSteelDark);
   fryerTop.position.set(4, 3.1, -24);
   fryerTop.castShadow = true;
-  equipGroup.add(fryerTop);
+  kitchenGroup.add(fryerTop);
   const fryerBasket = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.3, 1), new THREE.MeshStandardMaterial({ color: 0x444444 }));
   fryerBasket.position.set(4, 3.2, -24);
   fryerBasket.castShadow = true;
-  equipGroup.add(fryerBasket);
+  kitchenGroup.add(fryerBasket);
 
   // Fridge
   const fridge = new THREE.Mesh(new THREE.BoxGeometry(3.5, 3.6, 2.2), matSteel);
   fridge.position.set(11, 1.8, -24);
   fridge.castShadow = true;
   fridge.receiveShadow = true;
-  equipGroup.add(fridge);
+  kitchenGroup.add(fridge);
 
   // Plating station
   const plateBase = new THREE.Mesh(new THREE.BoxGeometry(6, 3, 2), matSteel);
   plateBase.position.set(0, 1.5, -17);
   plateBase.castShadow = true;
   plateBase.receiveShadow = true;
-  equipGroup.add(plateBase);
+  kitchenGroup.add(plateBase);
   const plateTop = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.3, 2.3), matSteelDark);
   plateTop.position.set(0, 3.1, -17);
   plateTop.castShadow = true;
-  equipGroup.add(plateTop);
+  kitchenGroup.add(plateTop);
 
-  scene.add(kitchenCounter);
-  scene.add(equipGroup);
+  scene.add(kitchenGroup);
 
   // ---------- Dining tables & chairs ----------
   const tableMat = new THREE.MeshStandardMaterial({ color: 0x4a2a2a, roughness: 0.6 });
@@ -408,14 +411,13 @@
   const diningGroup = new THREE.Group();
 
   const tablePositions = [
-    [-14, -10], [-14, 0], [-14, 10],
-    [-6, -10], [-6, 0], [-6, 10],
-    [6, -10], [6, 0], [6, 10],
-    [14, -10], [14, 0], [14, 10],
+    [-14, -6], [-14, 0], [-14, 6],
+    [-6, -6], [-6, 0], [-6, 6],
+    [6, -6], [6, 0], [6, 6],
+    [14, -6], [14, 0], [14, 6],
   ];
 
   tablePositions.forEach(([tx, tz]) => {
-    // Table
     const table = new THREE.Group();
     const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 0.4, 32), tableMat);
     tableTop.position.set(0, 0.75, 0);
@@ -428,8 +430,7 @@
     table.position.set(tx, 0, tz);
     diningGroup.add(table);
 
-    // 4 chairs around each table
-    const chairOffsets = [[0, 1.6], [0, -1.6], [1.6, 0], [-1.6, 0]];
+    const chairOffsets = [[0, 1.7], [0, -1.7], [1.7, 0], [-1.7, 0]];
     chairOffsets.forEach(([cx, cz], i) => {
       const chair = new THREE.Group();
       const seat = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.15, 0.7), chairMat);
@@ -440,8 +441,7 @@
       back.position.set(0, 0.9, -0.4);
       back.castShadow = true;
       chair.add(back);
-      const rot = i * Math.PI / 2;
-      chair.rotation.y = rot;
+      chair.rotation.y = i * Math.PI / 2;
       chair.position.set(cx, 0, cz);
       chair.position.add(new THREE.Vector3(tx, 0, tz));
       diningGroup.add(chair);
@@ -449,71 +449,83 @@
   });
   scene.add(diningGroup);
 
-  // ---------- Booths (right side) ----------
-  const boothGroup2 = new THREE.Group();
+  // ---------- Booths (right side of dining) ----------
+  const boothGroup = new THREE.Group();
   const boothMat = new THREE.MeshStandardMaterial({ color: 0x8b1a1a, roughness: 0.5 });
 
   for (let i = 0; i < 4; i++) {
-    const z = -8 + i * 5;
+    const z = -6 + i * 5;
     const boothBack = new THREE.Mesh(new THREE.BoxGeometry(5, 1.4, 0.5), boothMat);
-    boothBack.position.set(24, 1.3, z);
+    boothBack.position.set(22, 1.3, z);
     boothBack.castShadow = true;
     boothBack.receiveShadow = true;
-    boothGroup2.add(boothBack);
+    boothGroup.add(boothBack);
     const boothSeat = new THREE.Mesh(new THREE.BoxGeometry(5, 0.4, 1.4), boothMat);
-    boothSeat.position.set(24, 0.6, z - 0.7);
+    boothSeat.position.set(22, 0.6, z - 0.7);
     boothSeat.castShadow = true;
     boothSeat.receiveShadow = true;
-    boothGroup2.add(boothSeat);
+    boothGroup.add(boothSeat);
     const boothTable = new THREE.Mesh(new THREE.BoxGeometry(2, 0.4, 1.6), tableMat);
-    boothTable.position.set(24, 0.9, z - 1.8);
+    boothTable.position.set(22, 0.9, z - 1.8);
     boothTable.castShadow = true;
     boothTable.receiveShadow = true;
-    boothGroup2.add(boothTable);
+    boothGroup.add(boothTable);
   }
-  scene.add(boothGroup2);
+  scene.add(boothGroup);
 
-  // ---------- Neon sign on back wall ----------
+  // ---------- Neon sign (back wall of kitchen) ----------
   const signGroup = new THREE.Group();
   const signBack = new THREE.Mesh(new THREE.BoxGeometry(16, 2.5, 0.4), new THREE.MeshStandardMaterial({ color: 0x000000 }));
-  signBack.position.set(0, 8.5, -25.7);
+  signBack.position.set(0, 9, -29.7);
   signGroup.add(signBack);
 
   const tubeMat = new THREE.MeshStandardMaterial({ color: 0xff2e63, emissive: 0xff2e63, emissiveIntensity: 6, roughness: 0.1 });
   const makeTube = (w, h, x, y) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.2), tubeMat);
-    m.position.set(x, y, -25.6);
+    m.position.set(x, y, -29.6);
     return m;
   };
 
   // D E A D   H U N G R Y
-  signGroup.add(makeTube(0.3, 1.6, -4, 8.5));
-  signGroup.add(makeTube(1.4, 0.25, -3.3, 9.3));
-  signGroup.add(makeTube(1.4, 0.25, -3.3, 7.7));
-  signGroup.add(makeTube(0.3, 1.6, -2, 8.5));
-  signGroup.add(makeTube(0.3, 1.6, -0.5, 8.5));
-  signGroup.add(makeTube(1.2, 0.25, -0.7, 9.3));
-  signGroup.add(makeTube(1.2, 0.25, -0.7, 7.7));
-  signGroup.add(makeTube(0.3, 1.6, 1.2, 8.5));
-  signGroup.add(makeTube(0.3, 1.6, 2.5, 8.5));
-  signGroup.add(makeTube(1.2, 0.25, 1.8, 8.5));
-  signGroup.add(makeTube(0.3, 1.6, 4.2, 8.5));
-  signGroup.add(makeTube(0.3, 1.6, 4.9, 8.5));
-  signGroup.add(makeTube(1, 0.25, 4.5, 8.5));
-  signGroup.add(makeTube(0.3, 1.6, 6.2, 8.5));
-  signGroup.add(makeTube(0.3, 1.6, 6.9, 8.5));
-  signGroup.add(makeTube(1, 0.25, 6.5, 8.5));
-  signGroup.add(makeTube(0.3, 1.6, 8, 8.5));
-  signGroup.add(makeTube(0.3, 1.6, 8.7, 8.5));
-  signGroup.add(makeTube(1, 1.6, 8.35, 8.5));
-  signGroup.add(makeTube(1, 0.25, 8.35, 8.5));
+  signGroup.add(makeTube(0.3, 1.6, -4, 9));
+  signGroup.add(makeTube(1.4, 0.25, -3.3, 9.8));
+  signGroup.add(makeTube(1.4, 0.25, -3.3, 8.2));
+  signGroup.add(makeTube(0.3, 1.6, -2, 9));
+  signGroup.add(makeTube(0.3, 1.6, -0.5, 9));
+  signGroup.add(makeTube(1.2, 0.25, -0.7, 9.8));
+  signGroup.add(makeTube(1.2, 0.25, -0.7, 8.2));
+  signGroup.add(makeTube(0.3, 1.6, 1.2, 9));
+  signGroup.add(makeTube(0.3, 1.6, 2.5, 9));
+  signGroup.add(makeTube(1.2, 0.25, 1.8, 9));
+  signGroup.add(makeTube(0.3, 1.6, 4.2, 9));
+  signGroup.add(makeTube(0.3, 1.6, 4.9, 9));
+  signGroup.add(makeTube(1, 0.25, 4.5, 9));
+  signGroup.add(makeTube(0.3, 1.6, 6.2, 9));
+  signGroup.add(makeTube(0.3, 1.6, 6.9, 9));
+  signGroup.add(makeTube(1, 0.25, 6.5, 9));
+  signGroup.add(makeTube(0.3, 1.6, 8, 9));
+  signGroup.add(makeTube(0.3, 1.6, 8.7, 9));
+  signGroup.add(makeTube(1, 1.6, 8.35, 9));
+  signGroup.add(makeTube(1, 0.25, 8.35, 9));
 
   scene.add(signGroup);
 
+  // ---------- Lobby bench ----------
+  const bench = new THREE.Group();
+  const benchSeat = new THREE.Mesh(new THREE.BoxGeometry(4, 0.4, 1.4), matWood);
+  benchSeat.position.set(0, 0.6, 24);
+  benchSeat.castShadow = true;
+  bench.add(benchSeat);
+  const benchBack = new THREE.Mesh(new THREE.BoxGeometry(4, 1, 0.2), matWood);
+  benchBack.position.set(0, 1.2, 24.2);
+  benchBack.castShadow = true;
+  bench.add(benchBack);
+  scene.add(bench);
+
   // ---------- Player state ----------
   const player = {
-    x: 0, y: 1.7, z: 10,
-    yaw: Math.PI,
+    x: 0, y: 1.7, z: 24, // start in lobby near entrance
+    yaw: Math.PI, // face into building
     pitch: 0,
   };
 
