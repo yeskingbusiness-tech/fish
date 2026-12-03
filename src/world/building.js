@@ -47,7 +47,7 @@ export function buildBuilding(scene, matWall, matWallTrim, matFloorTile, matFloo
   // ===== Ceiling =====
   const ceil = new THREE.Mesh(
     new THREE.BoxGeometry(60, WALL_T, 60),
-    new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.6 })
+    new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.6, side: THREE.DoubleSide })
   );
   ceil.position.set(0, WALL_H, 0);
   ceil.receiveShadow = true;

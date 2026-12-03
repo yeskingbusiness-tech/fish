@@ -7,9 +7,9 @@ import * as THREE from 'three';
 
 export function createScene() {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x141024);
-  // Fog only for very distant falloff, not swallowing the kitchen
-  scene.fog = new THREE.FogExp2(0x141024, 0.015);
+  scene.background = new THREE.Color(0x2a1f3d);
+  // Light fog for distant falloff only
+  scene.fog = new THREE.FogExp2(0x2a1f3d, 0.008);
   return scene;
 }
 

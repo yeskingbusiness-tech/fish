@@ -9,7 +9,7 @@ export class Input {
     this.keys = new Set();
     this.pointerLocked = false;
     this.yaw = 0;
-    this.pitch = 0;
+    this.pitch = -0.25; // look slightly down so floor is in view
 
     this._onKeyDown = this._onKeyDown.bind(this);
     this._onKeyUp = this._onKeyUp.bind(this);

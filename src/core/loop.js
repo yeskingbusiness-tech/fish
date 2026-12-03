@@ -26,7 +26,7 @@ export class Game {
     addOverheadLights(this.scene);
 
     // Materials
-    this.matWall = new THREE.MeshStandardMaterial({ color: 0x3a2e5a, roughness: 0.8 });
+    this.matWall = new THREE.MeshStandardMaterial({ color: 0x3a2e5a, roughness: 0.8, side: THREE.DoubleSide });
     this.matWallTrim = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.3 });
     this.matFloorTile = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
     this.matFloorTileDark = new THREE.MeshStandardMaterial({ color: 0x2a2a2a, roughness: 0.5 });
