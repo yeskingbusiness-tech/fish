@@ -7,7 +7,7 @@ import * as THREE from 'three';
 
 export function createScene() {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x2a1f3d);
+  scene.background = new THREE.Color(0x00ff00);
   // Light fog for distant falloff only
   scene.fog = new THREE.FogExp2(0x2a1f3d, 0.008);
   return scene;
@@ -26,6 +26,7 @@ export function createRenderer(canvas) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  console.log('RENDERER CREATED:', !!renderer, 'canvas size:', canvas.width, 'x', canvas.height, 'context:', !!renderer.getContext());
   return renderer;
 }
 

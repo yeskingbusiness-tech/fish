@@ -189,6 +189,7 @@ export class Game {
       });
     }
 
+    console.log('RENDER FRAME', (this.renderer.info.render.frame || 0));
     this.renderer.render(this.scene, this.camera);
 
     const hintEl = document.getElementById('lockHint');
