@@ -67,6 +67,13 @@ export class Game {
 
   start() {
     this.buildWorld();
+    // Bright test cube right in front of camera — if this doesn't show,
+    // there's a fundamental renderer/camera/scene problem
+    const testGeo = new THREE.BoxGeometry(1, 1, 1);
+    const testMat = new THREE.MeshBasicMaterial({ color: 0xff0000 });
+    this.testCube = new THREE.Mesh(testGeo, testMat);
+    this.testCube.position.set(0, 1.7, -2);
+    this.scene.add(this.testCube);
     this._animate(0);
   }
 
@@ -118,10 +125,11 @@ export class Game {
   }
 
   _animate(t) {
-    const dt = (t - this.lastTime) / 1000;
-    this.lastTime = t;
+    try {
+      const dt = (t - this.lastTime) / 1000;
+      this.lastTime = t;
 
-    if (this.stateStr === 'PLAYING' || this.stateStr === 'BETWEEN_WAVES') {
+      if (this.stateStr === 'PLAYING' || this.stateStr === 'BETWEEN_WAVES') {
       // Movement
       const move = this.input.getMovement(dt);
       let nx = this.camera.position.x + move.dx;
@@ -191,6 +199,15 @@ export class Game {
     }
 
     requestAnimationFrame(t => this._animate(t));
+    } catch (e) {
+      console.error('GAME LOOP ERROR:', e);
+      const errEl = document.getElementById('errorOverlay');
+      if (errEl) {
+        errEl.textContent = 'Game error: ' + (e.message || String(e));
+        errEl.style.display = 'block';
+      }
+      requestAnimationFrame(t => this._animate(t));
+    }
   }
 
   _onResize() {
