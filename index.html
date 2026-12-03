@@ -11,6 +11,7 @@
     height: 100vh;
     overflow: hidden;
     background: #000;
+    font-family: 'Courier New', Courier, monospace;
   }
   #game-container {
     width: 100vw;
@@ -23,16 +24,131 @@
     width: 100%;
     height: 100%;
   }
-  #ui {
+
+  /* ---------- HUD ---------- */
+  #hud {
     position: absolute;
     top: 0; left: 0; width: 100%; height: 100%;
     pointer-events: none;
+    padding: 16px;
+  }
+  .hud-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+  }
+  .hud-stat {
+    background: rgba(0,0,0,0.7);
+    border: 2px solid #ff2e63;
+    border-radius: 8px;
+    padding: 10px 16px;
+    min-width: 140px;
+  }
+  .hud-stat .label {
+    font-size: 12px;
+    color: #ff9ff3;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .hud-stat .value {
+    font-size: 32px;
+    color: #fff;
+    font-weight: bold;
+  }
+  .hud-timer {
+    text-align: center;
+  }
+  .hud-crosshair {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 18px; height: 18px;
+    border: 2px solid #ff2e63;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 50;
+  }
+
+  /* ---------- Order tickets (right side) ---------- */
+  #order-tickets {
+    position: absolute;
+    right: 30px;
+    top: 120px;
+    width: 230px;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    font-family: 'Courier New', Courier, monospace;
+    gap: 10px;
+    pointer-events: none;
+    z-index: 60;
   }
+  .ticket {
+    background: rgba(10, 8, 24, 0.9);
+    border: 2px solid #a78bfa;
+    border-radius: 8px;
+    padding: 12px;
+    animation: slideIn 0.35s ease-out;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+  }
+  .ticket-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #a78bfa;
+    margin-bottom: 6px;
+  }
+  .ticket-name {
+    color: #fff;
+    font-weight: bold;
+    font-size: 15px;
+  }
+  .ticket-food {
+    color: #ff9ff3;
+    font-size: 14px;
+    margin: 3px 0;
+  }
+  .ticket-constraint {
+    font-size: 10px;
+    color: #ffd166;
+    margin-top: 5px;
+    font-style: italic;
+  }
+  .patience-bar {
+    width: 100%;
+    height: 7px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .patience-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4ade80, #facc15);
+    width: 100%;
+    transition: width 0.15s linear;
+  }
+  .patience-fill.warning { background: #f87171; }
+  .patience-fill.danger { background: #ef4444; animation: pulse 0.8s infinite; }
+
+  /* ---------- Held item hint ---------- */
+  #heldHint {
+    position: absolute;
+    bottom: 14%;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #fff;
+    font-size: 15px;
+    background: rgba(0,0,0,0.6);
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: 1px solid #ff2e63;
+    pointer-events: none;
+    display: none;
+    z-index: 50;
+  }
+
+  /* ---------- Overlay (menu / game over) ---------- */
   #overlay {
     position: absolute;
     top: 0; left: 0; width: 100%; height: 100%;
@@ -42,13 +158,13 @@
     justify-content: center;
     align-items: center;
     pointer-events: auto;
-    z-index: 20;
+    z-index: 80;
     text-align: center;
     color: #fff;
   }
   .hidden { display: none !important; }
   h1 {
-    font-size: 56px;
+    font-size: 60px;
     color: #ff2e63;
     margin-bottom: 12px;
     letter-spacing: 4px;
@@ -72,24 +188,18 @@
     border-radius: 6px;
     cursor: pointer;
     box-shadow: 0 0 25px rgba(255,46,99,0.5);
+    transition: transform 0.1s;
   }
-  button:hover { opacity: 0.9; }
+  button:hover { transform: scale(1.05); }
+  button:active { transform: scale(0.98); }
   .controls {
     margin-top: 18px;
     font-size: 13px;
     color: #888;
     line-height: 1.6;
   }
-  #crosshair {
-    position: absolute;
-    top: 50%; left: 50%;
-    width: 16px; height: 16px;
-    border: 2px solid #ff2e63;
-    border-radius: 50%;
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-    z-index: 100;
-  }
+
+  /* ---------- Lock hint ---------- */
   #lockHint {
     position: absolute;
     top: 50%; left: 50%;
@@ -104,13 +214,23 @@
     pointer-events: none;
     z-index: 40;
     display: none;
+    white-space: pre-line;
+  }
+  #game-container.locked { cursor: none; }
+
+  @keyframes slideIn {
+    from { transform: translateX(120px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
   }
 </style>
 <script type="importmap">
 {
   "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
   }
 }
 </script>
@@ -119,18 +239,44 @@
 <div id="game-container">
   <canvas id="gameCanvas"></canvas>
   <div id="crosshair"></div>
+  <div id="heldHint"></div>
+  <div id="lockHint">CLICK TO LOCK CURSOR
+WASD = move  •  Mouse = look  •  E / Click = interact
+ESC = unlock</div>
 
-  <div id="ui">
-    <div id="overlay">
-      <h1>DEAD HUNGRY</h1>
-      <p>
-        First-person diner.<br>
-        <b>WASD</b> to move &nbsp;|&nbsp; <b>Mouse</b> to look
-      </p>
-      <button id="startButton">START SHIFT</button>
-      <div class="controls">
-        Click to lock cursor • WASD to walk • ESC to unlock
+  <div id="hud">
+    <div class="hud-top">
+      <div class="hud-stat">
+        <div class="label">Customers</div>
+        <div class="value" id="hudCustomers">0 / 3</div>
       </div>
+      <div class="hud-timer">
+        <div class="label">Time Left</div>
+        <div class="value" id="hudTimer">2:00</div>
+      </div>
+      <div class="hud-stat">
+        <div class="label">Reviews</div>
+        <div class="value" id="hudReviews">0</div>
+      </div>
+      <div class="hud-stat">
+        <div class="label">Rating</div>
+        <div class="value" id="hudRating">0%</div>
+      </div>
+    </div>
+    <div id="order-tickets"></div>
+  </div>
+
+  <div id="overlay">
+    <h1>DEAD HUNGRY</h1>
+    <p>
+      Run a late-night diner for supernatural guests.<br>
+      Cook their bizarre orders before patience runs out.<br>
+      <br>
+      <b>First-person 3D Kitchen</b> &nbsp;|&nbsp; <b>WASD + Mouse</b> &nbsp;|&nbsp; <b>3 Waves</b>
+    </p>
+    <button id="startButton">START SHIFT</button>
+    <div class="controls">
+      Click to lock cursor &nbsp;•&nbsp; WASD to walk &nbsp;•&nbsp; E / Click to interact &nbsp;•&nbsp; ESC to unlock
     </div>
   </div>
 </div>
@@ -138,13 +284,112 @@
 <script type="module">
   import * as THREE from 'three';
 
+  // ============================================================
+  // GAME CONFIGURATION
+  // ============================================================
+  const CFG = {
+    playerHeight: 1.7,
+    playerSpeed: 13,
+    interactRange: 4.5,
+    waveDuration: 110,      // seconds per wave
+    waveCount: 3,
+    maxGhosts: 4,
+    spawnInterval: 6,       // seconds between spawns
+    tipMax: 20,
+    grid: 2,                // tile size
+  };
+
+  // ============================================================
+  // RECIPES & GHOSTS
+  // ============================================================
+  const STATION_TYPE = {
+    PREP: 'prep',
+    GRILL: 'grill',
+    FRYER: 'fryer',
+    DRINK: 'drink',
+    PLATE: 'plate',
+  };
+
+  const CONSTRAINT = {
+    NO_BLOCKING: 'no_blocking',
+    INGREDIENT_ORDER: 'ingredient_order',
+    EXTRA_SPICY: 'extra_spicy',
+    FAST_DECAY: 'fast_decay',
+    SILENT_ORDER: 'silent_order',
+    DOUBLE_PORTION: 'double_portion',
+  };
+
+  const RECIPES = {
+    burger: {
+      id: 'burger', name: 'Late-Night Burger', color: 0xef4444, label: 'BURGER',
+      stations: [STATION_TYPE.PREP, STATION_TYPE.GRILL, STATION_TYPE.PLATE],
+      cookTime: 8, basePrice: 12,
+      compatible: ['no_blocking', 'extra_spicy', 'fast_decay', 'silent_order', 'double_portion'],
+    },
+    pizza: {
+      id: 'pizza', name: 'Spectral Slice', color: 0xf59e0b, label: 'PIZZA',
+      stations: [STATION_TYPE.PREP, STATION_TYPE.GRILL, STATION_TYPE.PLATE],
+      cookTime: 10, basePrice: 14,
+      compatible: ['no_blocking', 'ingredient_order', 'fast_decay', 'double_portion'],
+    },
+    soda: {
+      id: 'soda', name: 'Phantom Fizz', color: 0x06b6d4, label: 'SODA',
+      stations: [STATION_TYPE.DRINK, STATION_TYPE.PLATE],
+      cookTime: 4, basePrice: 6,
+      compatible: ['no_blocking', 'silent_order', 'double_portion'],
+    },
+    elixir: {
+      id: 'elixir', name: 'Glowing Elixir', color: 0xa78bfa, label: 'ELIXIR',
+      stations: [STATION_TYPE.PREP, STATION_TYPE.DRINK, STATION_TYPE.PLATE],
+      cookTime: 6, basePrice: 10,
+      compatible: ['ingredient_order', 'fast_decay'],
+    },
+    dessert: {
+      id: 'dessert', name: 'Midnight Soufflé', color: 0xfacc15, label: 'SOUFFLÉ',
+      stations: [STATION_TYPE.PREP, STATION_TYPE.GRILL, STATION_TYPE.PLATE],
+      cookTime: 9, basePrice: 16,
+      compatible: ['ingredient_order', 'double_portion'],
+    },
+  };
+
+  const GHOST_DEFS = [
+    {
+      id: 'ghost', name: 'The Floater', type: 'ghost', color: 0xffffff,
+      constraint: CONSTRAINT.NO_BLOCKING, basePatience: 100, preferred: ['burger', 'soda'],
+    },
+    {
+      id: 'witch', name: 'Madame Crust', type: 'witch', color: 0xa78bfa,
+      constraint: CONSTRAINT.INGREDIENT_ORDER, basePatience: 110, preferred: ['pizza', 'elixir'],
+    },
+    {
+      id: 'demon', name: 'Ember', type: 'demon', color: 0xef4444,
+      constraint: CONSTRAINT.EXTRA_SPICY, basePatience: 80, preferred: ['burger', 'pizza'],
+    },
+    {
+      id: 'mummy', name: 'Wrapstar', type: 'mummy', color: 0xfacc15,
+      constraint: CONSTRAINT.FAST_DECAY, basePatience: 60, preferred: ['elixir', 'dessert'],
+    },
+  ];
+
+  const CONSTRAINT_LABELS = {
+    no_blocking: 'No blocking',
+    ingredient_order: 'Exact ingredient order',
+    extra_spicy: 'Extra spicy / burnt',
+    fast_decay: 'Fast patience decay',
+    silent_order: 'Silent order (memorize)',
+    double_portion: 'Double portion',
+  };
+
+  // ============================================================
+  // THREE.JS SETUP
+  // ============================================================
   const canvas = document.getElementById('gameCanvas');
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x05050a);
-  scene.fog = new THREE.FogExp2(0x05050a, 0.025);
+  scene.background = new THREE.Color(0x0b0a16);
+  scene.fog = new THREE.FogExp2(0x0b0a16, 0.022);
 
   const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 500);
-  camera.position.set(0, 1.7, 2);
+  camera.position.set(0, CFG.playerHeight, 4);
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setSize(window.innerWidth, window.innerHeight);
@@ -152,62 +397,64 @@
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-  // ---------- Lighting ----------
-  const ambient = new THREE.AmbientLight(0xffffff, 0.5);
+  // ---------- Lights ----------
+  const ambient = new THREE.AmbientLight(0xffffff, 0.7);
   scene.add(ambient);
 
+  const sun = new THREE.DirectionalLight(0xffffff, 0.9);
+  sun.position.set(12, 30, 12);
+  sun.castShadow = true;
+  sun.shadow.mapSize.width = 2048;
+  sun.shadow.mapSize.height = 2048;
+  sun.shadow.camera.near = 0.5;
+  sun.shadow.camera.far = 100;
+  sun.shadow.camera.left = -50;
+  sun.shadow.camera.right = 50;
+  sun.shadow.camera.top = 50;
+  sun.shadow.camera.bottom = -50;
+  scene.add(sun);
+
+  const fillLight = new THREE.PointLight(0xff2e63, 1.4, 40);
+  fillLight.position.set(-14, 8, -8);
+  scene.add(fillLight);
+
+  const fillLight2 = new THREE.PointLight(0x6366f1, 1.2, 40);
+  fillLight2.position.set(14, 6, -8);
+  scene.add(fillLight2);
+
   // Overhead lights
-  const lightPositions = [];
+  const lightMat = new THREE.MeshStandardMaterial({ color: 0xfff0d0, emissive: 0xfff0d0, emissiveIntensity: 3, roughness: 0.1 });
+  const lightGeo = new THREE.BoxGeometry(0.8, 0.3, 0.8);
   for (let x = -12; x <= 12; x += 12) {
     for (let z = -8; z <= 8; z += 8) {
-      lightPositions.push([x, z]);
+      const light = new THREE.Mesh(lightGeo, lightMat);
+      light.position.set(x, 10.7, z);
+      light.castShadow = true;
+      scene.add(light);
+      const pl = new THREE.PointLight(0xfff0d0, 1, 14);
+      pl.position.copy(light.position);
+      scene.add(pl);
     }
   }
-  lightPositions.forEach(([x, z]) => {
-    const light = new THREE.PointLight(0xfff0d0, 1.5, 14);
-    light.position.set(x, 10.5, z);
-    light.castShadow = true;
-    light.shadow.mapSize.width = 512;
-    light.shadow.mapSize.height = 512;
-    scene.add(light);
-
-    const fixture = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.15, 0.15, 0.4, 8),
-      new THREE.MeshStandardMaterial({ color: 0x333333 })
-    );
-    fixture.position.set(x, 11, z);
-    scene.add(fixture);
-
-    const bulb = new THREE.Mesh(
-      new THREE.SphereGeometry(0.12, 8, 8),
-      new THREE.MeshStandardMaterial({ color: 0xfff0d0, emissive: 0xfff0d0, emissiveIntensity: 5 })
-    );
-    bulb.position.set(x, 11.3, z);
-    scene.add(bulb);
-  });
-
-  const neonLight = new THREE.PointLight(0xff2e63, 2, 40);
-  neonLight.position.set(0, 8, -30.5);
-  scene.add(neonLight);
 
   // ---------- Materials ----------
   const matWall = new THREE.MeshStandardMaterial({ color: 0x3a2e5a, roughness: 0.8 });
   const matWallTrim = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.3 });
   const matFloorTile = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
   const matFloorTileDark = new THREE.MeshStandardMaterial({ color: 0x2a2a2a, roughness: 0.5 });
-  const matWood = new THREE.MeshStandardMaterial({ color: 0x5d4037, roughness: 0.7 });
+  const matWood = new THREE.MeshStandardMaterial({ color: 0x8d6e63, roughness: 0.8 });
   const matLeather = new THREE.MeshStandardMaterial({ color: 0x6d4c41, roughness: 0.8 });
   const matSteel = new THREE.MeshStandardMaterial({ color: 0x7f8c8d, metalness: 0.8, roughness: 0.2 });
   const matSteelDark = new THREE.MeshStandardMaterial({ color: 0x444444, metalness: 0.6, roughness: 0.4 });
-  const matGlass = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0, roughness: 0.1, transparent: true, opacity: 0.6 });
+  const matGlass = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0, roughness: 0.1, transparent: true, opacity: 0.55 });
   const matNeon = new THREE.MeshStandardMaterial({ color: 0xff2e63, emissive: 0xff2e63, emissiveIntensity: 6, roughness: 0.1 });
   const matRed = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.4 });
   const matDoor = new THREE.MeshStandardMaterial({ color: 0x2d1b1b, roughness: 0.7 });
 
-  const WALL_H = 14; // higher ceiling so you don't feel short
+  const WALL_H = 14;
   const WALL_T = 0.4;
 
-  // ---------- Helper: wall ----------
+  // ---------- Helpers ----------
   function addWall(x, y, z, rx, ry, w, h, mat = matWall) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, WALL_T), mat);
     m.position.set(x, y, z);
@@ -218,20 +465,12 @@
     return m;
   }
 
-  // ---------- Helper: doorway opening (no wall in a section) ----------
-  // We'll build walls in segments around doorways
-
-  // ---------- Room layout ----------
-  // Building: 60 wide x 60 deep
-  // Front: Lobby (z: 20 to 30)
-  // Middle: Dining room (z: -10 to 20)
-  // Back: Kitchen (z: -30 to -10)
-  // Side: Storage room (x: 25 to 30, z: -20 to 0)
-
-  // ---------- Floor (entire building) ----------
+  // ============================================================
+  // BUILD RESTAURANT
+  // ============================================================
+  // Floor (checkered 30x30 tiles)
   const tileSize = 2;
-  const tilesX = 30;
-  const tilesZ = 30;
+  const tilesX = 30, tilesZ = 30;
   const floorGroup = new THREE.Group();
   for (let z = 0; z < tilesZ; z++) {
     for (let x = 0; x < tilesX; x++) {
@@ -252,61 +491,51 @@
   }
   scene.add(floorGroup);
 
-  // ---------- Ceiling ----------
+  // Ceiling
   const ceil = new THREE.Mesh(new THREE.BoxGeometry(60, WALL_T, 60), new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.6 }));
   ceil.position.set(0, WALL_H, 0);
   ceil.receiveShadow = true;
   scene.add(ceil);
 
-  // ---------- Exterior walls ----------
-  // Back wall (full)
-  addWall(0, WALL_H/2, -30, 0, 0, 60, WALL_H);
-  // Left wall (full)
-  addWall(-30, WALL_H/2, 0, 0, -Math.PI/2, 60, WALL_H);
-  // Right wall (full)
-  addWall(30, WALL_H/2, 0, 0, Math.PI/2, 60, WALL_H);
-  // Front wall with door opening: segments left and right of door
-  addWall(-15, WALL_H/2, 30, 0, 0, 14, WALL_H);   // left of door
-  addWall(15, WALL_H/2, 30, 0, 0, 14, WALL_H);    // right of door
+  // Exterior walls
+  addWall(0, WALL_H/2, -30, 0, 0, 60, WALL_H);           // back
+  addWall(-30, WALL_H/2, 0, 0, -Math.PI/2, 60, WALL_H);  // left
+  addWall(30, WALL_H/2, 0, 0, Math.PI/2, 60, WALL_H);    // right
+  // Front wall with door opening
+  addWall(-16, WALL_H/2, 30, 0, 0, 12, WALL_H);   // left of door
+  addWall(16, WALL_H/2, 30, 0, 0, 12, WALL_H);    // right of door
 
-  // ---------- Interior dividers ----------
-  // Divider between dining and kitchen: wall at z=-10 with pass-through opening
-  addWall(-14, WALL_H/2, -10, 0, 0, 10, WALL_H);  // left section
-  addWall(14, WALL_H/2, -10, 0, 0, 10, WALL_H);   // right section
-  // Pass-through counter at center z=-10
-  const passCounter = new THREE.Group();
-  const passBase = new THREE.Mesh(new THREE.BoxGeometry(10, 3.2, 1.2), matSteel);
-  passBase.position.set(0, 1.6, -10);
-  passBase.castShadow = true;
-  passBase.receiveShadow = true;
-  passCounter.add(passBase);
-  const passTop = new THREE.Mesh(new THREE.BoxGeometry(10.4, 0.3, 1.4), matSteelDark);
-  passTop.position.set(0, 3.35, -10);
-  passTop.castShadow = true;
-  passCounter.add(passTop);
-  scene.add(passCounter);
+  // Interior dividers
+  addWall(-14, WALL_H/2, -10, 0, 0, 10, WALL_H);  // kitchen left
+  addWall(14, WALL_H/2, -10, 0, 0, 10, WALL_H);   // kitchen right
+  addWall(-14, WALL_H/2, 10, 0, 0, 8, WALL_H);    // lobby left
+  addWall(14, WALL_H/2, 10, 0, 0, 8, WALL_H);     // lobby right
 
-  // Divider between lobby and dining: wall at z=20 with doorway opening
-  addWall(-12, WALL_H/2, 20, 0, 0, 8, WALL_H);   // left
-  addWall(12, WALL_H/2, 20, 0, 0, 8, WALL_H);     // right
-  // Doorway in center (no wall = opening)
+  // Trim strips
+  function addTrim(x, y, z, rx, ry, w, h) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, WALL_T + 0.02), matWallTrim);
+    m.position.set(x, y, z);
+    m.rotation.set(rx, ry, 0);
+    scene.add(m);
+  }
+  addTrim(0, WALL_H - 0.7, -30, 0, 0, 60, 0.35);
+  addTrim(0, WALL_H - 0.7, 30, 0, 0, 60, 0.35);
+  addTrim(-30, WALL_H - 0.7, 0, 0, -Math.PI/2, 60, 0.35);
+  addTrim(30, WALL_H - 0.7, 0, 0, Math.PI/2, 60, 0.35);
 
-  // ---------- Entrance door (front wall center) ----------
+  // Entrance door
   const doorGroup = new THREE.Group();
-  const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(3.5, 8, WALL_T), matSteel);
+  const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(3.2, 8, WALL_T), matSteel);
   doorFrame.position.set(0, WALL_H/2 - 0.5, 30.2);
   doorFrame.castShadow = true;
   doorGroup.add(doorFrame);
-  const door = new THREE.Mesh(new THREE.BoxGeometry(2.8, 7.2, 0.2), matRed);
-  door.position.set(0, WALL_H/2 - 1, 30.31);
+  const door = new THREE.Mesh(new THREE.BoxGeometry(2.6, 7.2, 0.2), matRed);
+  door.position.set(0, WALL_H/2 - 1.2, 30.31);
   door.castShadow = true;
   doorGroup.add(door);
-  const doorHandle = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 8), matSteel);
-  doorHandle.position.set(1.3, WALL_H/2 - 1, 30.32);
-  doorGroup.add(doorHandle);
   scene.add(doorGroup);
 
-  // ---------- Windows (back wall of kitchen) ----------
+  // Windows back wall
   for (let x = -16; x <= 16; x += 8) {
     const frame = new THREE.Mesh(new THREE.BoxGeometry(1, 6, WALL_T), matSteel);
     frame.position.set(x, WALL_H/2, -29.8);
@@ -318,47 +547,48 @@
     scene.add(glass);
   }
 
-  // ---------- Outside (beyond back windows) ----------
-  const outsideGroup = new THREE.Group();
-  const street = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.8 }));
-  street.rotation.x = -Math.PI / 2;
-  street.position.set(0, 0.01, -34);
-  outsideGroup.add(street);
+  // Outside
+  const outside = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.8 }));
+  outside.rotation.x = -Math.PI / 2;
+  outside.position.set(0, 0.01, -34);
+  scene.add(outside);
   for (let x = -20; x <= 20; x += 10) {
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 12), new THREE.MeshStandardMaterial({ color: 0x333333 }));
     pole.position.set(x, 6, -36);
-    outsideGroup.add(pole);
+    scene.add(pole);
     const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.4, 8, 8), new THREE.MeshStandardMaterial({ color: 0xfff0d0, emissive: 0xfff0d0, emissiveIntensity: 3 }));
     lamp.position.set(x, 12, -36);
-    outsideGroup.add(lamp);
+    scene.add(lamp);
   }
-  scene.add(outsideGroup);
 
-  // ---------- Storage room (right side, x: 26 to 30, z: -20 to 0) ----------
-  // It's already enclosed by right wall and back wall; add front and side dividers
-  addWall(28, WALL_H/2, -10, 0, -Math.PI/2, 20, WALL_H); // storage front divider
-  // Storage room door opening (no wall section)
-  // Left side of storage room already has right wall
+  // Service counter (between dining and kitchen)
+  const counterGroup = new THREE.Group();
+  const counterBase = new THREE.Mesh(new THREE.BoxGeometry(10, 3.2, 1.4), matSteel);
+  counterBase.position.set(0, 1.6, -10);
+  counterBase.castShadow = true;
+  counterBase.receiveShadow = true;
+  counterGroup.add(counterBase);
+  const counterTop = new THREE.Mesh(new THREE.BoxGeometry(10.4, 0.3, 1.6), matSteelDark);
+  counterTop.position.set(0, 3.35, -10);
+  counterTop.castShadow = true;
+  counterGroup.add(counterTop);
+  scene.add(counterGroup);
 
-  // ---------- Kitchen equipment (back section) ----------
+  // ---------- Kitchen equipment ----------
   const kitchenGroup = new THREE.Group();
 
-  // Prep station
   const prepBase = new THREE.Mesh(new THREE.BoxGeometry(7, 3, 2), matSteel);
   prepBase.position.set(-10, 1.5, -24);
-  prepBase.castShadow = true;
-  prepBase.receiveShadow = true;
+  prepBase.castShadow = true; prepBase.receiveShadow = true;
   kitchenGroup.add(prepBase);
   const prepTop = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.3, 2.3), matSteelDark);
   prepTop.position.set(-10, 3.1, -24);
   prepTop.castShadow = true;
   kitchenGroup.add(prepTop);
 
-  // Grill
   const grillBase = new THREE.Mesh(new THREE.BoxGeometry(5, 3, 2), matSteel);
   grillBase.position.set(-3, 1.5, -24);
-  grillBase.castShadow = true;
-  grillBase.receiveShadow = true;
+  grillBase.castShadow = true; grillBase.receiveShadow = true;
   kitchenGroup.add(grillBase);
   const grillTop = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.3, 2.3), matSteelDark);
   grillTop.position.set(-3, 3.1, -24);
@@ -369,11 +599,9 @@
   grillGrates.castShadow = true;
   kitchenGroup.add(grillGrates);
 
-  // Fryer
   const fryerBase = new THREE.Mesh(new THREE.BoxGeometry(5, 3, 2), matSteel);
   fryerBase.position.set(4, 1.5, -24);
-  fryerBase.castShadow = true;
-  fryerBase.receiveShadow = true;
+  fryerBase.castShadow = true; fryerBase.receiveShadow = true;
   kitchenGroup.add(fryerBase);
   const fryerTop = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.3, 2.3), matSteelDark);
   fryerTop.position.set(4, 3.1, -24);
@@ -384,18 +612,14 @@
   fryerBasket.castShadow = true;
   kitchenGroup.add(fryerBasket);
 
-  // Fridge
   const fridge = new THREE.Mesh(new THREE.BoxGeometry(3.5, 3.6, 2.2), matSteel);
   fridge.position.set(11, 1.8, -24);
-  fridge.castShadow = true;
-  fridge.receiveShadow = true;
+  fridge.castShadow = true; fridge.receiveShadow = true;
   kitchenGroup.add(fridge);
 
-  // Plating station
   const plateBase = new THREE.Mesh(new THREE.BoxGeometry(6, 3, 2), matSteel);
   plateBase.position.set(0, 1.5, -17);
-  plateBase.castShadow = true;
-  plateBase.receiveShadow = true;
+  plateBase.castShadow = true; plateBase.receiveShadow = true;
   kitchenGroup.add(plateBase);
   const plateTop = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.3, 2.3), matSteelDark);
   plateTop.position.set(0, 3.1, -17);
@@ -407,16 +631,13 @@
   // ---------- Dining tables & chairs ----------
   const tableMat = new THREE.MeshStandardMaterial({ color: 0x4a2a2a, roughness: 0.6 });
   const chairMat = new THREE.MeshStandardMaterial({ color: 0x5d4037, roughness: 0.7 });
-
   const diningGroup = new THREE.Group();
-
   const tablePositions = [
     [-14, -6], [-14, 0], [-14, 6],
     [-6, -6], [-6, 0], [-6, 6],
     [6, -6], [6, 0], [6, 6],
     [14, -6], [14, 0], [14, 6],
   ];
-
   tablePositions.forEach(([tx, tz]) => {
     const table = new THREE.Group();
     const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 0.4, 32), tableMat);
@@ -449,43 +670,49 @@
   });
   scene.add(diningGroup);
 
-  // ---------- Booths (right side of dining) ----------
+  // Booths right side
   const boothGroup = new THREE.Group();
   const boothMat = new THREE.MeshStandardMaterial({ color: 0x8b1a1a, roughness: 0.5 });
-
   for (let i = 0; i < 4; i++) {
     const z = -6 + i * 5;
-    const boothBack = new THREE.Mesh(new THREE.BoxGeometry(5, 1.4, 0.5), boothMat);
-    boothBack.position.set(22, 1.3, z);
-    boothBack.castShadow = true;
-    boothBack.receiveShadow = true;
-    boothGroup.add(boothBack);
-    const boothSeat = new THREE.Mesh(new THREE.BoxGeometry(5, 0.4, 1.4), boothMat);
-    boothSeat.position.set(22, 0.6, z - 0.7);
-    boothSeat.castShadow = true;
-    boothSeat.receiveShadow = true;
-    boothGroup.add(boothSeat);
-    const boothTable = new THREE.Mesh(new THREE.BoxGeometry(2, 0.4, 1.6), tableMat);
-    boothTable.position.set(22, 0.9, z - 1.8);
-    boothTable.castShadow = true;
-    boothTable.receiveShadow = true;
-    boothGroup.add(boothTable);
+    const bb = new THREE.Mesh(new THREE.BoxGeometry(5, 1.4, 0.5), boothMat);
+    bb.position.set(22, 1.3, z);
+    bb.castShadow = true; bb.receiveShadow = true;
+    boothGroup.add(bb);
+    const bs = new THREE.Mesh(new THREE.BoxGeometry(5, 0.4, 1.4), boothMat);
+    bs.position.set(22, 0.6, z - 0.7);
+    bs.castShadow = true; bs.receiveShadow = true;
+    boothGroup.add(bs);
+    const bt = new THREE.Mesh(new THREE.BoxGeometry(2, 0.4, 1.6), tableMat);
+    bt.position.set(22, 0.9, z - 1.8);
+    bt.castShadow = true; bt.receiveShadow = true;
+    boothGroup.add(bt);
   }
   scene.add(boothGroup);
 
-  // ---------- Neon sign (back wall of kitchen) ----------
+  // Lobby bench
+  const bench = new THREE.Group();
+  const bseat = new THREE.Mesh(new THREE.BoxGeometry(4, 0.4, 1.4), matWood);
+  bseat.position.set(0, 0.6, 24);
+  bseat.castShadow = true;
+  bench.add(bseat);
+  const bback = new THREE.Mesh(new THREE.BoxGeometry(4, 1, 0.2), matWood);
+  bback.position.set(0, 1.2, 24.2);
+  bback.castShadow = true;
+  bench.add(bback);
+  scene.add(bench);
+
+  // Neon sign
   const signGroup = new THREE.Group();
   const signBack = new THREE.Mesh(new THREE.BoxGeometry(16, 2.5, 0.4), new THREE.MeshStandardMaterial({ color: 0x000000 }));
   signBack.position.set(0, 9, -29.7);
   signGroup.add(signBack);
-
   const tubeMat = new THREE.MeshStandardMaterial({ color: 0xff2e63, emissive: 0xff2e63, emissiveIntensity: 6, roughness: 0.1 });
   const makeTube = (w, h, x, y) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.2), tubeMat);
     m.position.set(x, y, -29.6);
     return m;
   };
-
   // D E A D   H U N G R Y
   signGroup.add(makeTube(0.3, 1.6, -4, 9));
   signGroup.add(makeTube(1.4, 0.25, -3.3, 9.8));
@@ -507,42 +734,288 @@
   signGroup.add(makeTube(0.3, 1.6, 8.7, 9));
   signGroup.add(makeTube(1, 1.6, 8.35, 9));
   signGroup.add(makeTube(1, 0.25, 8.35, 9));
-
   scene.add(signGroup);
 
-  // ---------- Lobby bench ----------
-  const bench = new THREE.Group();
-  const benchSeat = new THREE.Mesh(new THREE.BoxGeometry(4, 0.4, 1.4), matWood);
-  benchSeat.position.set(0, 0.6, 24);
-  benchSeat.castShadow = true;
-  bench.add(benchSeat);
-  const benchBack = new THREE.Mesh(new THREE.BoxGeometry(4, 1, 0.2), matWood);
-  benchBack.position.set(0, 1.2, 24.2);
-  benchBack.castShadow = true;
-  bench.add(benchBack);
-  scene.add(bench);
+  // ============================================================
+  // GAME STATE
+  // ============================================================
+  const player = { x: 0, y: CFG.playerHeight, z: 24, yaw: Math.PI, pitch: 0 };
+  let holding = null; // {type, recipeId, ready}
+  let wave = 1;
+  let waveTimer = 0;
+  let betweenTimer = 0;
+  let state = 'MENU'; // MENU | PLAYING | BETWEEN_WAVES | GAME_OVER
+  let spawnTimer = 0;
+  let difficulty = 1;
+  let servedCount = 0;
+  let failedCount = 0;
+  let totalTips = 0;
+  let reviews = 0;
+  let ratingSum = 0;
 
-  // ---------- Player state ----------
-  const player = {
-    x: 0, y: 1.7, z: 24, // start in lobby near entrance
-    yaw: Math.PI, // face into building
-    pitch: 0,
-  };
+  const stations = [];
+  const ghosts = [];
+  const orders = [];
+  const plates = [];
+  let nextIds = { order: 1, ghost: 1, plate: 1 };
 
-  // ---------- Controls ----------
-  const keys = new Set();
-  window.addEventListener('keydown', (e) => { keys.add(e.code); });
-  window.addEventListener('keyup', (e) => { keys.delete(e.code); });
+  // Raycaster for interaction
+  const raycaster = new THREE.Raycaster();
+  const center = new THREE.Vector2(0, 0);
 
-  let pointerLocked = false;
-
-  function requestLock() {
-    canvas.requestPointerLock();
+  // ============================================================
+  // GAME LOGIC
+  // ============================================================
+  function startShift() {
+    stations.length = 0;
+    ghosts.length = 0;
+    orders.length = 0;
+    plates.length = 0;
+    holding = null;
+    servedCount = 0;
+    failedCount = 0;
+    totalTips = 0;
+    reviews = 0;
+    ratingSum = 0;
+    difficulty = 1;
+    spawnTimer = 0;
+    wave = 1;
+    updateHud();
+    buildLayout(1);
+    state = 'PLAYING';
+    waveTimer = CFG.waveDuration;
+    spawnOrder();
   }
 
-  document.addEventListener('pointerlockchange', () => {
-    pointerLocked = document.pointerLockElement === canvas;
+  function buildLayout(waveNumber) {
+    // Stations are fixed; wave affects spawn rate/difficulty only
+    stations.length = 0;
+    const defs = [
+      { id: 'prep-1', type: STATION_TYPE.PREP, x: -10, z: -24, label: 'PREP', color: 0x6366f1 },
+      { id: 'grill-1', type: STATION_TYPE.GRILL, x: -3, z: -24, label: 'GRILL', color: 0xef4444 },
+      { id: 'fryer-1', type: STATION_TYPE.FRYER, x: 4, z: -24, label: 'FRYER', color: 0xf59e0b },
+      { id: 'drink-1', type: STATION_TYPE.DRINK, x: -15, z: -24, label: 'DRINK', color: 0x06b6d4 },
+      { id: 'plate-1', type: STATION_TYPE.PLATE, x: 0, z: -17, label: 'PLATE', color: 0xa78bfa },
+    ];
+    defs.forEach(d => stations.push({
+      id: d.id, type: d.type, x: d.x, z: d.z, label: d.label, color: d.color,
+      state: 'idle', progress: 0, requiredTime: 0, currentOrderId: null,
+    }));
+    wave = waveNumber;
+  }
+
+  function spawnOrder() {
+    const def = GHOST_DEFS[Math.floor(Math.random() * GHOST_DEFS.length)];
+    const recipeId = Object.keys(RECIPES)[Math.floor(Math.random() * Object.keys(RECIPES).length)];
+    const recipe = RECIPES[recipeId];
+    const patience = def.basePatience * Math.max(0.5, 1 - (difficulty - 1) * 0.1);
+    const order = {
+      id: `order-${nextIds.order++}`,
+      ghostId: `ghost-${nextIds.ghost++}`,
+      recipeId, constraint: def.constraint,
+      patienceRemaining: patience, maxPatience: patience,
+      status: 'pending', tableNumber: Math.floor(Math.random() * 12) + 1,
+    };
+    orders.push(order);
+    const idx = ghosts.length;
+    const x = 18 + Math.sin(idx) * 2;
+    const z = -6 + idx * 3;
+    ghosts.push({ id: order.ghostId, def, order, x, y: 1, z, bob: 0, served: false });
+    updateHud();
+  }
+
+  function getStationNear(pos, radius = 4) {
+    return stations.find(s => pos.distanceTo(new THREE.Vector3(s.x, 0, s.z)) < radius);
+  }
+  function getPlateNear(pos, radius = 3) {
+    return plates.find(p => pos.distanceTo(new THREE.Vector3(p.x, 0, p.z)) < radius);
+  }
+  function getGhostNear(pos, radius = 5) {
+    return ghosts.find(g => !g.served && pos.distanceTo(new THREE.Vector3(g.x, 0, g.z)) < radius);
+  }
+
+  function interact() {
+    if (!camera) return;
+    raycaster.setFromCamera(center, camera);
+
+    // Plate pickup
+    const plate = getPlateNear(camera.position, 3);
+    if (plate && !holding) {
+      holding = { type: 'plate', recipeId: plate.recipeId, ready: true };
+      plates = plates.filter(p => p.id !== plate.id);
+      updateHud();
+      return;
+    }
+
+    // Serve ghost
+    const ghost = getGhostNear(camera.position, 5);
+    if (ghost && holding && holding.type === 'plate') {
+      servePlate(ghost);
+      return;
+    }
+
+    // Station
+    const station = getStationNear(camera.position, 4);
+    if (station) handleStation(station);
+  }
+
+  function handleStation(station) {
+    const h = holding;
+    if (station.type === STATION_TYPE.PLATE && h && h.type === 'cooked' && h.ready) {
+      const recipe = RECIPES[h.recipeId];
+      if (recipe) {
+        plates.push({ id: `plate-${nextIds.plate++}`, recipeId: recipe.id, x: station.x, z: station.z });
+        holding = null;
+        const o = orders.find(ord => ord.recipeId === recipe.id && ord.status === 'pending');
+        if (o) o.status = 'ready';
+      }
+      updateHud();
+      return;
+    }
+    if (station.type === STATION_TYPE.PREP && !h) {
+      holding = { type: 'ingredient', stationId: station.id };
+      updateHud();
+      return;
+    }
+    const cookTypes = [STATION_TYPE.GRILL, STATION_TYPE.FRYER, STATION_TYPE.DRINK];
+    if (cookTypes.includes(station.type) && h && h.type === 'ingredient') {
+      const recipe = pickRecipeForStation(station.type);
+      if (recipe) {
+        holding = { type: 'cooking', recipeId: recipe.id, stationId: station.id, progress: 0, requiredTime: recipe.cookTime, ready: false };
+        station.state = 'active'; station.progress = 0; station.requiredTime = recipe.cookTime; station.currentOrderId = 'player';
+      }
+      updateHud();
+      return;
+    }
+    if (station.type !== STATION_TYPE.PREP && station.type !== STATION_TYPE.PLATE &&
+        h && h.type === 'cooking' && h.stationId === station.id) {
+      if (station.state === 'ready') {
+        holding = { type: 'cooked', recipeId: h.recipeId, stationId: station.id, ready: true };
+        station.state = 'dirty'; station.currentOrderId = null; station.progress = 0;
+      }
+      updateHud();
+      return;
+    }
+  }
+
+  function pickRecipeForStation(stationType) {
+    const recipes = Object.values(RECIPES);
+    return recipes.find(r => r.stations.includes(stationType)) || recipes[0];
+  }
+
+  function servePlate(ghost) {
+    const order = ghost.order;
+    const plate = holding;
+    if (!order) { holding = null; updateHud(); return; }
+    const recipe = RECIPES[plate.recipeId];
+    if (!recipe || recipe.id !== order.recipeId) { holding = null; updateHud(); return; }
+    if (!recipe.compatible.includes(order.constraint)) { holding = null; updateHud(); return; }
+    // Success
+    order.status = 'served';
+    const pct = order.patienceRemaining / order.maxPatience;
+    const tip = Math.floor(pct * CFG.tipMax);
+    const rating = pct > 0.7 ? 1 : pct > 0.4 ? 0 : -1;
+    totalTips += tip;
+    servedCount++;
+    reviews++;
+    ratingSum += rating;
+    orders = orders.filter(o => o.id !== order.id);
+    ghosts = ghosts.filter(g => g.id !== ghost.id);
+    ghost.served = true;
+    holding = null;
+    updateHud();
+  }
+
+  function updateHud() {
+    document.getElementById('hudCustomers').textContent = `${servedCount} / ${CFG.waveCount * 4}`;
+    document.getElementById('hudTimer').textContent = formatTime(Math.max(0, waveTimer));
+    document.getElementById('hudReviews').textContent = reviews;
+    const rating = reviews ? Math.round((ratingSum / reviews + 1) / 2 * 100) : 0;
+    document.getElementById('hudRating').textContent = `${rating}%`;
+
+    const heldEl = document.getElementById('heldHint');
+    if (holding) {
+      const recipe = RECIPES[holding.recipeId];
+      const name = recipe ? recipe.name : (holding.type === 'ingredient' ? 'Ingredient' : 'Plate');
+      heldEl.textContent = holding.type === 'plate' ? `Plate: ${name}` : (holding.type === 'cooked' || holding.type === 'cooking' ? name : 'Ingredient');
+      heldEl.style.display = 'block';
+    } else {
+      heldEl.style.display = 'none';
+    }
+
+    // Order tickets
+    const ticketsEl = document.getElementById('order-tickets');
+    ticketsEl.innerHTML = '';
+    orders.forEach(order => {
+      const ghostEnt = ghosts.find(g => g.id === order.ghostId);
+      const recipe = RECIPES[order.recipeId];
+      const pct = order.patienceRemaining / order.maxPatience;
+      const isWarning = pct < 0.5;
+      const isDanger = pct < 0.25;
+      const t = document.createElement('div');
+      t.className = 'ticket';
+      t.innerHTML = `
+        <div class="ticket-header"><span>TABLE ${order.tableNumber}</span><span>#${order.id.slice(-4)}</span></div>
+        <div class="ticket-name">${ghostEnt ? ghostEnt.def.name : 'Guest'}</div>
+        <div class="ticket-food">${recipe ? recipe.name : '???'}</div>
+        <div class="ticket-constraint">${CONSTRAINT_LABELS[order.constraint]}</div>
+        <div class="patience-bar"><div class="patience-fill ${isDanger ? 'danger' : isWarning ? 'warning' : ''}" style="width:${Math.max(0, pct * 100)}%"></div></div>
+      `;
+      ticketsEl.appendChild(t);
+    });
+  }
+
+  function formatTime(s) {
+    const m = Math.floor(s / 60);
+    const sec = Math.floor(s % 60);
+    return `${m}:${sec.toString().padStart(2, '0')}`;
+  }
+
+  function spawnGhosts() {
+    // Spawn initial ghosts
+    for (let i = 0; i < Math.min(2, CFG.maxGhosts); i++) spawnOrder();
+  }
+
+  function endWave() {
+    state = 'BETWEEN_WAVES';
+    betweenTimer = 3;
+    orders.forEach(o => { if (o.status !== 'served') { o.status = 'failed'; failedCount++; } });
+    orders.length = 0;
+    ghosts.length = 0;
+    plates.length = 0;
+    holding = null;
+    updateHud();
+  }
+
+  function startNextWave() {
+    const next = wave + 1;
+    if (next > CFG.waveCount) {
+      state = 'GAME_OVER';
+      updateHud();
+      return;
+    }
+    state = 'PLAYING';
+    waveTimer = CFG.waveDuration;
+    difficulty += 0.25;
+    spawnTimer = 0;
+    spawnOrder();
+    updateHud();
+  }
+
+  // ============================================================
+  // INPUT
+  // ============================================================
+  const keys = new Set();
+  window.addEventListener('keydown', (e) => {
+    keys.add(e.code);
+    if (e.code === 'Escape') document.exitPointerLock();
+    if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyE'].includes(e.code)) e.preventDefault();
   });
+  window.addEventListener('keyup', (e) => keys.delete(e.code));
+
+  let pointerLocked = false;
+  function requestLock() { canvas.requestPointerLock(); }
+  document.addEventListener('pointerlockchange', () => { pointerLocked = document.pointerLockElement === canvas; });
 
   window.addEventListener('mousemove', (e) => {
     if (!pointerLocked) return;
@@ -551,45 +1024,32 @@
     player.pitch = Math.max(-Math.PI/2 + 0.01, Math.min(Math.PI/2 - 0.01, player.pitch));
   });
 
-  window.addEventListener('keydown', (e) => {
-    if (e.code === 'Escape' && pointerLocked) {
-      document.exitPointerLock();
-    }
-  });
+  canvas.addEventListener('click', () => { if (playing) requestLock(); });
 
-  canvas.addEventListener('click', () => {
-    if (playing) requestLock();
-  });
-
-  // Start button
   const overlay = document.getElementById('overlay');
   const startBtn = document.getElementById('startButton');
-  let playing = false;
-
   startBtn.addEventListener('click', () => {
     overlay.classList.add('hidden');
-    playing = true;
+    state = 'PLAYING';
+    startShift();
     canvas.focus();
     requestLock();
   });
 
-  // Lock hint element
-  const hint = document.createElement('div');
-  hint.id = 'lockHint';
-  hint.textContent = 'CLICK TO LOCK CURSOR\nWASD = move  •  Mouse = look  •  ESC = unlock';
-  document.getElementById('game-container').appendChild(hint);
-
-  // ---------- Game loop ----------
+  // ============================================================
+  // MAIN LOOP
+  // ============================================================
   const forward = new THREE.Vector3();
   const right = new THREE.Vector3();
-  const speed = 12;
-
+  const speed = CFG.playerSpeed;
   let lastTime = 0;
+
   function loop(t) {
     const dt = (t - lastTime) / 1000;
     lastTime = t;
 
-    if (playing) {
+    if (state === 'PLAYING') {
+      // Movement
       camera.getWorldDirection(forward);
       forward.y = 0; forward.normalize();
       right.crossVectors(forward, new THREE.Vector3(0,1,0)).normalize();
@@ -602,18 +1062,57 @@
       if (keys.has('KeyD')) { dx += right.x * move; dz += right.z * move; }
 
       player.x += dx; player.z += dz;
+      // Bounds
+      player.x = Math.max(-26, Math.min(26, player.x));
+      player.z = Math.max(-26, Math.min(26, player.z));
       camera.position.set(player.x, player.y, player.z);
 
+      // Look
       camera.rotation.order = 'YXZ';
       camera.rotation.y = player.yaw;
       camera.rotation.x = player.pitch;
       camera.rotation.z = 0;
+
+      // Timers
+      waveTimer -= dt;
+      if (waveTimer <= 0) endWave();
+
+      spawnTimer -= dt;
+      if (spawnTimer <= 0 && ghosts.length < CFG.maxGhosts) {
+        spawnOrder();
+        spawnTimer = CFG.spawnInterval * (1.2 - difficulty * 0.1);
+      }
+
+      // Stations
+      stations.forEach(s => {
+        if (s.state === 'active') {
+          s.progress += dt;
+          if (s.progress >= s.requiredTime) { s.state = 'ready'; s.progress = 1; }
+        }
+      });
+
+      // Orders patience
+      orders.forEach(o => {
+        o.patienceRemaining -= dt;
+        if (o.patienceRemaining <= 0 && o.status !== 'served') o.status = 'failed';
+      });
+      orders = orders.filter(o => o.status !== 'failed');
+
+      // Ghosts bob & cleanup
+      const activeGhostIds = new Set(orders.map(o => o.ghostId));
+      ghosts = ghosts.filter(g => activeGhostIds.has(g.id));
+      ghosts.forEach(g => { g.bob += dt * 4; });
+
+      updateHud();
+    } else if (state === 'BETWEEN_WAVES') {
+      betweenTimer -= dt;
+      if (betweenTimer <= 0) startNextWave();
     }
 
     renderer.render(scene, camera);
 
     const hintEl = document.getElementById('lockHint');
-    if (playing && !pointerLocked) {
+    if (state === 'PLAYING' && !pointerLocked) {
       hintEl.style.display = 'block';
     } else {
       hintEl.style.display = 'none';
@@ -623,7 +1122,6 @@
   }
   requestAnimationFrame(loop);
 
-  // Resize
   window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
