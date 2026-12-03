@@ -290,8 +290,8 @@
 <script type="importmap">
 {
   "imports": {
-    "three": "/node_modules/three/build/three.module.js",
-    "three/addons/": "/node_modules/three/examples/jsm/"
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
   }
 }
 </script>
@@ -306,6 +306,37 @@
   const renderer = new Renderer(canvas, game);
   game.camera = renderer.camera;
   const input = new Input(game, renderer.camera, canvas);
+
+  // Fullscreen toggle
+  const btnFullscreen = document.createElement('button');
+  btnFullscreen.id = 'btnFullscreen';
+  btnFullscreen.textContent = 'FULLSCREEN';
+  btnFullscreen.style.position = 'absolute';
+  btnFullscreen.style.bottom = '20px';
+  btnFullscreen.style.left = '50%';
+  btnFullscreen.style.transform = 'translateX(-50%)';
+  btnFullscreen.style.padding = '10px 20px';
+  btnFullscreen.style.background = 'rgba(255,46,99,0.8)';
+  btnFullscreen.style.border = '1px solid #ff2e63';
+  btnFullscreen.style.color = '#fff';
+  btnFullscreen.style.fontFamily = 'Courier New, monospace';
+  btnFullscreen.style.fontSize = '14px';
+  btnFullscreen.style.borderRadius = '6px';
+  btnFullscreen.style.cursor = 'pointer';
+  btnFullscreen.style.zIndex = '50';
+  document.getElementById('game-container').appendChild(btnFullscreen);
+
+  btnFullscreen.addEventListener('click', () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  });
+
+  document.addEventListener('fullscreenchange', () => {
+    btnFullscreen.textContent = document.fullscreenElement ? 'EXIT FULLSCREEN' : 'FULLSCREEN';
+  });
 
   // Start / restart local game
   document.getElementById('startButton').addEventListener('click', () => {
