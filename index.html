@@ -5,27 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dead Hungry</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    background: #050505;
-    color: #fff;
-    font-family: 'Courier New', Courier, monospace;
-    overflow: hidden;
-    height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-  #game-container {
-    position: relative;
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
     width: 100vw;
     height: 100vh;
-    max-width: 1280px;
-    max-height: 720px;
-    background: linear-gradient(180deg, #1a142e 0%, #0d0a1f 100%);
-    border: 4px solid #ff2e63;
-    box-shadow: 0 0 60px rgba(255, 46, 99, 0.3);
     overflow: hidden;
+    background: #000;
+  }
+  #game-container {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+    background: #05050a;
   }
   canvas {
     display: block;
@@ -36,37 +27,12 @@
     position: absolute;
     top: 0; left: 0; width: 100%; height: 100%;
     pointer-events: none;
-    padding: 16px;
     display: flex;
     flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Courier New', Courier, monospace;
   }
-  #hud {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 16px;
-  }
-  .panel {
-    background: rgba(10, 8, 24, 0.8);
-    border: 2px solid #ff2e63;
-    padding: 10px 14px;
-    border-radius: 6px;
-    backdrop-filter: blur(4px);
-  }
-  .panel h2 {
-    margin: 0 0 6px 0;
-    font-size: 14px;
-    color: #ff9ff3;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-  }
-  .panel .value {
-    font-size: 22px;
-    color: #fff;
-    font-weight: bold;
-  }
-  #wave-panel { text-align: center; }
-  #wave-panel .wave-text { color: #a78bfa; font-size: 12px; margin-bottom: 4px; }
   #overlay {
     position: absolute;
     top: 0; left: 0; width: 100%; height: 100%;
@@ -76,22 +42,23 @@
     justify-content: center;
     align-items: center;
     pointer-events: auto;
-    z-index: 30;
+    z-index: 20;
     text-align: center;
+    color: #fff;
   }
   .hidden { display: none !important; }
-  #overlay h1 {
-    font-size: 64px;
+  h1 {
+    font-size: 56px;
     color: #ff2e63;
     margin-bottom: 12px;
     letter-spacing: 4px;
     text-shadow: 0 0 30px rgba(255,46,99,0.6);
   }
-  #overlay p {
+  p {
     font-size: 17px;
     color: #ccc;
     margin-bottom: 24px;
-    line-height: 1.7;
+    line-height: 1.6;
     max-width: 600px;
   }
   button {
@@ -105,129 +72,18 @@
     border-radius: 6px;
     cursor: pointer;
     box-shadow: 0 0 25px rgba(255,46,99,0.5);
-    transition: transform 0.1s;
-    margin: 6px;
   }
-  button:hover { transform: scale(1.05); }
-  button:active { transform: scale(0.98); }
-  button.secondary { background: linear-gradient(135deg, #6366f1, #4f46e5); }
-  button.ghost { background: transparent; border: 2px solid #ff2e63; color: #ff2e63; }
-  input {
-    background: rgba(10, 8, 24, 0.8);
-    border: 2px solid #ff2e63;
-    color: #fff;
-    padding: 12px 16px;
-    font-size: 17px;
-    font-family: inherit;
-    border-radius: 6px;
-    margin: 8px;
-    width: 260px;
-    text-align: center;
-  }
-  input::placeholder { color: #888; }
+  button:hover { opacity: 0.9; }
   .controls {
     margin-top: 18px;
     font-size: 13px;
     color: #888;
     line-height: 1.6;
-    max-width: 560px;
   }
-  #wave-banner {
-    position: absolute;
-    top: 42%; left: 50%;
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-    z-index: 15;
-    text-align: center;
-  }
-  #wave-banner .banner-text {
-    font-size: 56px;
-    font-weight: bold;
-    color: #fff;
-    text-shadow: 0 0 30px rgba(255,255,255,0.3);
-    margin-bottom: 8px;
-  }
-  #wave-banner .banner-sub {
-    font-size: 20px;
-    color: #a78bfa;
-  }
-  #player-hud {
-    display: flex;
-    gap: 12px;
-    margin-top: 8px;
-  }
-  .player-indicator {
-    font-size: 12px;
-    padding: 5px 10px;
-    border-radius: 4px;
-    background: rgba(255,255,255,0.1);
-    border: 1px solid rgba(255,255,255,0.2);
-  }
-  .order-tickets {
-    position: absolute;
-    right: 110px;
-    top: 20px;
-    width: 210px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    pointer-events: none;
-  }
-  .ticket {
-    background: rgba(10, 8, 24, 0.9);
-    border: 2px solid #a78bfa;
-    border-radius: 8px;
-    padding: 10px;
-    position: relative;
-    animation: slideIn 0.35s ease-out;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-  }
-  .ticket-header {
-    display: flex;
-    justify-content: space-between;
-    font-size: 11px;
-    color: #a78bfa;
-    margin-bottom: 5px;
-  }
-  .ticket-name { color: #fff; font-weight: bold; font-size: 15px; }
-  .ticket-food { color: #ff9ff3; font-size: 14px; margin: 3px 0; }
-  .ticket-constraint {
-    font-size: 10px;
-    color: #ffd166;
-    margin-top: 5px;
-    font-style: italic;
-  }
-  .patience-bar {
-    width: 100%;
-    height: 7px;
-    background: rgba(255,255,255,0.15);
-    border-radius: 4px;
-    overflow: hidden;
-    margin-top: 5px;
-  }
-  .patience-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #4ade80, #facc15);
-    width: 100%;
-    transition: width 0.15s linear;
-  }
-  .patience-fill.warning { background: #f87171; }
-  .patience-fill.danger { background: #ef4444; animation: pulse 0.8s infinite; }
-  @keyframes slideIn {
-    from { transform: translateX(120px); opacity: 0; }
-    to { transform: translateX(0); opacity: 1; }
-  }
-  @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.5; }
-  }
-
   #crosshair {
     position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 16px;
-    height: 16px;
+    top: 50%; left: 50%;
+    width: 16px; height: 16px;
     border: 2px solid #ff2e63;
     border-radius: 50%;
     transform: translate(-50%, -50%);
@@ -235,148 +91,194 @@
     z-index: 100;
   }
 </style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
 </head>
 <body>
 <div id="game-container">
   <canvas id="gameCanvas"></canvas>
   <div id="crosshair"></div>
-  <div id="heldItem"></div>
 
   <div id="ui">
-    <div id="hud">
-      <div id="wave-panel" class="panel">
-        <div class="wave-text">SHIFT / WAVE</div>
-        <div class="value" id="waveDisplay">1 / 3</div>
+    <div id="overlay">
+      <h1>DEAD HUNGRY</h1>
+      <p>
+        First-person kitchen.<br>
+        <b>WASD</b> to move &nbsp;|&nbsp; <b>Mouse</b> to look &nbsp;|&nbsp; <b>E</b> to interact
+      </p>
+      <button id="startButton">START SHIFT</button>
+      <div class="controls">
+        Click to look around • WASD to walk • E to interact
       </div>
-      <div class="panel" style="text-align:center;">
-        <div class="wave-text">TIPS</div>
-        <div class="value" id="tipsDisplay">$0</div>
-      </div>
-      <div class="panel">
-        <div class="wave-text">SERVED</div>
-        <div class="value" id="servedDisplay">0</div>
-      </div>
-      <div class="panel">
-        <div class="wave-text">FAILED</div>
-        <div class="value" id="failedDisplay">0</div>
-      </div>
-      <div id="player-hud"></div>
-    </div>
-    <div id="order-tickets" class="order-tickets"></div>
-  </div>
-
-  <div id="wave-banner" class="hidden">
-    <div class="banner-text" id="waveBannerText">WAVE 1</div>
-    <div class="banner-sub" id="waveBannerSub">The kitchen stirs...</div>
-  </div>
-
-  <div id="overlay">
-    <h1>DEAD HUNGRY</h1>
-    <p>
-      Run a late-night diner for supernatural guests.<br>
-      Cook for ghosts with bizarre rules — the kitchen rearranges every round.<br>
-      <br>
-      <b>3D Kitchen</b> | <b>1–4 Players</b> | <b>3 Waves</b>
-    </p>
-    <button id="startButton">START SHIFT</button>
-    <div class="controls">
-      <b>Look:</b> Mouse &nbsp;|&nbsp; <b>Move:</b> WASD &nbsp;|&nbsp; <b>Interact:</b> E / Click<br>
-      <br>
-      Pick up ingredients → cook → plate → serve ghosts before patience runs out!
     </div>
   </div>
 </div>
 
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-  }
-}
-</script>
-
 <script type="module">
-  import { Game } from './src/game.js';
-  import { Renderer } from './src/render.js';
-  import { Input } from './src/input.js';
+  import * as THREE from 'three';
 
   const canvas = document.getElementById('gameCanvas');
-  const game = new Game(canvas);
-  const renderer = new Renderer(canvas, game);
-  game.camera = renderer.camera;
-  const input = new Input(game, renderer.camera, canvas);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x141024);
+  scene.fog = new THREE.Fog(0x141024, 30, 100);
 
-  // Fullscreen toggle
-  const btnFullscreen = document.createElement('button');
-  btnFullscreen.id = 'btnFullscreen';
-  btnFullscreen.textContent = 'FULLSCREEN';
-  btnFullscreen.style.position = 'absolute';
-  btnFullscreen.style.bottom = '20px';
-  btnFullscreen.style.left = '50%';
-  btnFullscreen.style.transform = 'translateX(-50%)';
-  btnFullscreen.style.padding = '10px 20px';
-  btnFullscreen.style.background = 'rgba(255,46,99,0.8)';
-  btnFullscreen.style.border = '1px solid #ff2e63';
-  btnFullscreen.style.color = '#fff';
-  btnFullscreen.style.fontFamily = 'Courier New, monospace';
-  btnFullscreen.style.fontSize = '14px';
-  btnFullscreen.style.borderRadius = '6px';
-  btnFullscreen.style.cursor = 'pointer';
-  btnFullscreen.style.zIndex = '50';
-  document.getElementById('game-container').appendChild(btnFullscreen);
+  const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 200);
+  camera.position.set(0, 1.6, 4);
 
-  btnFullscreen.addEventListener('click', () => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(() => {});
-    } else {
-      document.exitFullscreen().catch(() => {});
-    }
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+
+  // Lights
+  const ambient = new THREE.AmbientLight(0xffffff, 1.0);
+  scene.add(ambient);
+
+  const sun = new THREE.DirectionalLight(0xffffff, 1.2);
+  sun.position.set(10, 30, 10);
+  sun.castShadow = true;
+  scene.add(sun);
+
+  // Floor
+  const floorGeo = new THREE.PlaneGeometry(100, 100);
+  const floorMat = new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.6 });
+  const floor = new THREE.Mesh(floorGeo, floorMat);
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  // Walls
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0x3a2e5a, roughness: 0.7 });
+  const wallGeo = new THREE.PlaneGeometry(100, 20);
+
+  const backWall = new THREE.Mesh(wallGeo, wallMat);
+  backWall.position.set(0, 10, -30);
+  backWall.receiveShadow = true;
+  scene.add(backWall);
+
+  const frontWall = new THREE.Mesh(wallGeo, wallMat);
+  frontWall.position.set(0, 10, 30);
+  frontWall.rotation.y = Math.PI;
+  frontWall.receiveShadow = true;
+  scene.add(frontWall);
+
+  const leftWall = new THREE.Mesh(wallGeo, wallMat);
+  leftWall.position.set(-50, 10, 0);
+  leftWall.rotation.y = -Math.PI / 2;
+  leftWall.receiveShadow = true;
+  scene.add(leftWall);
+
+  const rightWall = new THREE.Mesh(wallGeo, wallMat);
+  rightWall.position.set(50, 10, 0);
+  rightWall.rotation.y = Math.PI / 2;
+  rightWall.receiveShadow = true;
+  scene.add(rightWall);
+
+  // Ceiling
+  const ceilMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.6 });
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(100, 100), ceilMat);
+  ceil.rotation.x = Math.PI / 2;
+  ceil.position.y = 20;
+  ceil.receiveShadow = true;
+  scene.add(ceil);
+
+  // Some boxes inside (kitchen stations)
+  const boxMat = new THREE.MeshStandardMaterial({ color: 0xff2e63, roughness: 0.4 });
+  const boxes = [];
+  for (let i = 0; i < 6; i++) {
+    const box = new THREE.Mesh(new THREE.BoxGeometry(3, 2, 3), boxMat);
+    box.position.set((i - 2.5) * 5, 1, -15);
+    box.castShadow = true;
+    box.receiveShadow = true;
+    scene.add(box);
+    boxes.push(box);
+  }
+
+  // Player state
+  const player = {
+    x: 0, y: 1.6, z: 4,
+    yaw: Math.PI,
+    pitch: 0,
+  };
+
+  // Controls
+  const keys = new Set();
+  window.addEventListener('keydown', (e) => { keys.add(e.code); });
+  window.addEventListener('keyup', (e) => { keys.delete(e.code); });
+
+  let lastMouse = { x: 0, y: 0 };
+  let hasMouse = false;
+  window.addEventListener('mousemove', (e) => {
+    if (!hasMouse) { lastMouse = { x: e.clientX, y: e.clientY }; hasMouse = true; return; }
+    const dx = (e.clientX - lastMouse.x) * 0.004;
+    const dy = (e.clientY - lastMouse.y) * 0.004;
+    lastMouse = { x: e.clientX, y: e.clientY };
+    player.yaw += dx;
+    player.pitch += dy;
+    player.pitch = Math.max(-Math.PI/2 + 0.01, Math.min(Math.PI/2 - 0.01, player.pitch));
   });
 
-  document.addEventListener('fullscreenchange', () => {
-    btnFullscreen.textContent = document.fullscreenElement ? 'EXIT FULLSCREEN' : 'FULLSCREEN';
-  });
-
-  // Start / restart local game
-  document.getElementById('startButton').addEventListener('click', () => {
-    document.getElementById('overlay').classList.add('hidden');
-    game.startShift(1);
+  window.addEventListener('mousedown', () => {
     canvas.focus();
   });
 
+  // Start button
+  const overlay = document.getElementById('overlay');
+  const startBtn = document.getElementById('startButton');
+  let playing = false;
+
+  startBtn.addEventListener('click', () => {
+    overlay.classList.add('hidden');
+    playing = true;
+    canvas.focus();
+  });
+
+  // Game loop
+  const forward = new THREE.Vector3();
+  const right = new THREE.Vector3();
+  const speed = 10;
+
   let lastTime = 0;
-  function loop(timestamp) {
-    const dt = (timestamp - lastTime) / 1000;
-    lastTime = timestamp;
-    input.update(dt);
-    game.update(dt);
-    renderer.render(dt);
+  function loop(t) {
+    const dt = (t - lastTime) / 1000;
+    lastTime = t;
 
-    // Toggle overlay for menu / game-over
-    const overlay = document.getElementById('overlay');
-    const title = document.getElementById('overlayTitle');
-    const body = document.getElementById('overlayBody');
-    const btn = document.getElementById('startButton');
+    if (playing) {
+      // Movement
+      camera.getWorldDirection(forward);
+      forward.y = 0; forward.normalize();
+      right.crossVectors(forward, new THREE.Vector3(0,1,0)).normalize();
 
-    if (game.state === 'MENU' || game.state === 'GAME_OVER') {
-      overlay.classList.remove('hidden');
-      if (game.state === 'GAME_OVER') {
-        title.textContent = 'SHIFT OVER';
-        body.innerHTML = `Final Tips: $${game.totalTips}<br>Served: ${game.servedCount}<br>Failed: ${game.failedCount}<br><br>Press ENTER or click to play again`;
-        btn.textContent = 'PLAY AGAIN';
-      } else {
-        title.textContent = 'DEAD HUNGRY';
-        body.innerHTML = `Run a late-night diner for supernatural guests.<br>Cook for ghosts with bizarre rules — the kitchen rearranges every round.<br><br><b>First-person 3D Kitchen</b> | <b>Mouse look + WASD</b> | <b>3 Waves</b>`;
-        btn.textContent = 'START SHIFT';
-      }
-    } else {
-      overlay.classList.add('hidden');
+      let dx = 0, dz = 0;
+      const move = speed * dt;
+      if (keys.has('KeyW')) { dx += forward.x * move; dz += forward.z * move; }
+      if (keys.has('KeyS')) { dx -= forward.x * move; dz -= forward.z * move; }
+      if (keys.has('KeyA')) { dx -= right.x * move; dz -= right.z * move; }
+      if (keys.has('KeyD')) { dx += right.x * move; dz += right.z * move; }
+
+      player.x += dx; player.z += dz;
+      camera.position.set(player.x, player.y, player.z);
+
+      // Look
+      camera.rotation.set(player.pitch, player.yaw, 0);
     }
 
+    renderer.render(scene, camera);
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
+
+  // Resize
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
 </script>
 </body>
 </html>
