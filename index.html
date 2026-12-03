@@ -90,6 +90,26 @@
     pointer-events: none;
     z-index: 100;
   }
+
+  #game-container.locked {
+    cursor: none;
+  }
+
+  #lockHint {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    color: #ff2e63;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 18px;
+    background: rgba(0,0,0,0.7);
+    padding: 16px 32px;
+    border: 2px solid #ff2e63;
+    border-radius: 10px;
+    pointer-events: none;
+    z-index: 40;
+    display: none;
+  }
 </style>
 <script type="importmap">
 {
@@ -211,20 +231,34 @@
   window.addEventListener('keydown', (e) => { keys.add(e.code); });
   window.addEventListener('keyup', (e) => { keys.delete(e.code); });
 
-  let lastMouse = { x: 0, y: 0 };
-  let hasMouse = false;
+  // Pointer lock for smooth FPS look
+  let pointerLocked = false;
+
+  function requestLock() {
+    canvas.requestPointerLock();
+  }
+
+  document.addEventListener('pointerlockchange', () => {
+    pointerLocked = document.pointerLockElement === canvas;
+  });
+
   window.addEventListener('mousemove', (e) => {
-    if (!hasMouse) { lastMouse = { x: e.clientX, y: e.clientY }; hasMouse = true; return; }
-    const dx = (e.clientX - lastMouse.x) * 0.004;
-    const dy = (e.clientY - lastMouse.y) * 0.004;
-    lastMouse = { x: e.clientX, y: e.clientY };
-    player.yaw -= dx;
-    player.pitch -= dy;
+    if (!pointerLocked) return;
+    player.yaw -= e.movementX * 0.004;
+    player.pitch -= e.movementY * 0.004;
     player.pitch = Math.max(-Math.PI/2 + 0.01, Math.min(Math.PI/2 - 0.01, player.pitch));
   });
 
-  window.addEventListener('mousedown', () => {
-    canvas.focus();
+  // ESC to unlock
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Escape' && pointerLocked) {
+      document.exitPointerLock();
+    }
+  });
+
+  // Click canvas to lock cursor
+  canvas.addEventListener('click', () => {
+    if (playing) requestLock();
   });
 
   // Start button
@@ -236,7 +270,14 @@
     overlay.classList.add('hidden');
     playing = true;
     canvas.focus();
+    requestLock();
   });
+
+  // Lock hint element
+  const hint = document.createElement('div');
+  hint.id = 'lockHint';
+  hint.textContent = 'CLICK TO LOCK CURSOR\nWASD = move  •  Mouse = look  •  E = interact  •  ESC = unlock';
+  document.getElementById('game-container').appendChild(hint);
 
   // Game loop
   const forward = new THREE.Vector3();
@@ -272,6 +313,16 @@
     }
 
     renderer.render(scene, camera);
+    // Update hint visibility
+    const hintEl = document.getElementById('lockHint');
+    if (playing && !pointerLocked) {
+      hintEl.style.display = 'block';
+      canvas.classList.add('locked');
+    } else {
+      hintEl.style.display = 'none';
+      canvas.classList.remove('locked');
+    }
+
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
