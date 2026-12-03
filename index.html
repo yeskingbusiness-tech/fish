@@ -218,8 +218,8 @@
     const dx = (e.clientX - lastMouse.x) * 0.004;
     const dy = (e.clientY - lastMouse.y) * 0.004;
     lastMouse = { x: e.clientX, y: e.clientY };
-    player.yaw += dx;
-    player.pitch += dy;
+    player.yaw -= dx;
+    player.pitch -= dy;
     player.pitch = Math.max(-Math.PI/2 + 0.01, Math.min(Math.PI/2 - 0.01, player.pitch));
   });
 
