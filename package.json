@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "First-person 3D diner game",
   "scripts": {
-    "build": "echo 'Static site - no build step needed'"
+    "build": "echo 'Static site - no build step needed'",
+    "start": "node -e \"require('http').createServer((req,res)=>{const fs=require('fs');const path=require('path');const file=path.join(__dirname,req.url==='/'?'index.html':req.url);fs.readFile(file,(err,data)=>{if(err){res.writeHead(404);res.end('Not found');return;}res.writeHead(200);res.end(data);});}).listen(process.env.PORT||10000,()=>console.log('Server running on port '+process.env.PORT))\""
   }
 }
