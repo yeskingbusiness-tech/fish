@@ -4,12 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
 <title>Dead Hungry</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { width: 100vw; height: 100vh; overflow: hidden; background: #000; font-family: 'Courier New', Courier, monospace; }
+  html, body { width: 100vw; height: 100vh; overflow: hidden; background: #000; font-family: 'Courier New', monospace; }
   #game-container { width: 100vw; height: 100vh; position: relative; background: #0a0814; }
   canvas { display: block; width: 100%; height: 100%; }
   #crosshair { position: absolute; top: 50%; left: 50%; width: 16px; height: 16px; border: 2px solid #ff2e63; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; z-index: 50; }
@@ -25,66 +23,42 @@
   <div id="lockHint">CLICK TO LOCK CURSOR
 WASD = move  •  Mouse = look  •  E / Click = interact
 ESC = unlock</div>
-  <div id="status">Loading Three.js...</div>
+  <div id="status">Starting...</div>
   <div id="errorOverlay"></div>
-
-  <!-- HUD -->
-  <div id="hud" style="
-    position:absolute; top:0; left:0; width:100%; height:100%;
-    pointer-events:none; padding:16px; box-sizing:border-box;
-    color:#fff; font-family:'Courier New',monospace; text-shadow:0 1px 2px #000;
-  ">
-    <div style="display:flex; justify-content:space-between; max-width:900px; margin:0 auto;">
-      <div style="display:flex; gap:24px; align-items:flex-start;">
-        <div>
-          <div style="font-size:11px; opacity:0.7;">CUSTOMERS</div>
-          <div id="hudCustomers" style="font-size:20px; font-weight:bold; color:#ff2e63;">0 / 12</div>
-        </div>
-        <div>
-          <div style="font-size:11px; opacity:0.7;">TIME</div>
-          <div id="hudTimer" style="font-size:20px; font-weight:bold;">1:50</div>
-        </div>
-        <div style="display:flex; gap:24px; align-items:flex-start;">
-          <div>
-            <div style="font-size:11px; opacity:0.7;">REVIEWS</div>
-            <div id="hudReviews" style="font-size:20px; font-weight:bold;">0</div>
-          </div>
-          <div>
-            <div style="font-size:11px; opacity:0.7;">RATING</div>
-            <div id="hudRating" style="font-size:20px; font-weight:bold;">0%</div>
-          </div>
-        </div>
-      </div>
-      <div id="heldHint" style="
-        font-size:13px; padding:6px 10px; background:rgba(0,0,0,0.6);
-        border:1px solid #ff2e63; border-radius:4px; display:none;
-      ">Plate</div>
-    </div>
-    <div id="order-tickets" style="
-      position:absolute; top:80px; left:16px; width:260px;
-      display:flex; flex-direction:column; gap:8px; pointer-events:none;
-    "></div>
-  </div>
 </div>
 <script>
-  // Dynamic importmap: local vendored Three.js on dev, CDN on Render/deployed
-  (function() {
-    const hostname = window.location.hostname;
-    const isLocal = hostname === 'localhost' ||
-      hostname === '127.0.0.1' ||
-      hostname.endsWith('.e2b.app') ||
-      hostname.includes('.e2b.app');
-    const threeUrl = isLocal ? '/vendor/three.module.js' : 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+// Step-by-step diagnostics
+var statusEl = document.getElementById('status');
+var errEl = document.getElementById('errorOverlay');
+function log(msg) { statusEl.textContent += '\n' + msg; console.log(msg); }
+function err(msg) { errEl.textContent = msg; errEl.style.display = 'block'; log('ERROR: ' + msg); }
 
-    const map = { imports: { 'three': threeUrl } };
-    const im = document.createElement('script');
-    im.type = 'importmap';
-    im.textContent = JSON.stringify(map);
+(function() {
+  try {
+    log('Step 1: Setting up importmap...');
+    var hostname = window.location.hostname;
+    var isLocal = hostname === 'localhost' || hostname === '127.0.0.1' || hostname.endsWith('.e2b.app') || hostname.includes('.e2b.app');
+    var threeUrl = isLocal ? '/vendor/three.module.js' : 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+    log('Three.js URL: ' + threeUrl);
+    var map = { imports: { 'three': threeUrl } };
+    var im = document.createElement('script'); im.type = 'importmap'; im.textContent = JSON.stringify(map);
     document.head.appendChild(im);
-
-    document.getElementById('status').textContent = 'Importmap ready — loading game...';
-  })();
+    log('Importmap installed');
+  } catch(e) { err('Importmap failed: ' + e.message); }
+})();
 </script>
-<script type="module" src="/src/core/loop.js?v=3"></script>
+<script type="module">
+  import { Game } from '/src/core/loop.js?v=4';
+  try {
+    var canvas = document.getElementById('gameCanvas');
+    var game = new Game(canvas);
+    game.start();
+    document.getElementById('status').textContent = 'Game started';
+  } catch(e) {
+    document.getElementById('errorOverlay').textContent = 'Game start failed: ' + (e.message || String(e));
+    document.getElementById('errorOverlay').style.display = 'block';
+    console.error(e);
+  }
+</script>
 </body>
 </html>
